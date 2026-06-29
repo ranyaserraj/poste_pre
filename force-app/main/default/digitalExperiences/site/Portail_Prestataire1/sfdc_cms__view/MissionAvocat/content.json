@@ -1,0 +1,53 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "MissionAvocat",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "id" : "9893f3c4-4faa-4e7f-ab6b-2609fe6248e4",
+        "name" : "header",
+        "title" : "header",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : { },
+          "definition" : "c:detailMissionAvocat",
+          "id" : "5b26f3ab-49d7-4c01-8a08-6546a1138f83",
+          "type" : "component"
+        } ],
+        "id" : "d50bbd95-8b97-49b8-94e5-02b517c26d13",
+        "name" : "content",
+        "title" : "content",
+        "type" : "region"
+      }, {
+        "id" : "bcee0612-3961-42d0-b760-363a14271676",
+        "name" : "footer",
+        "title" : "footer",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "pageTitle" : "MissionAvocat",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "d10ee057-6d92-4722-abe6-54511eac1e18",
+          "type" : "component"
+        } ],
+        "id" : "eb5698a0-aabe-4e48-9f86-6052058e30aa",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsOneColLayout",
+      "id" : "68004bba-a292-4899-b99f-ad4cc56b91f2",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "custom-missionavocat"
+  },
+  "urlName" : "missionavocat"
+}

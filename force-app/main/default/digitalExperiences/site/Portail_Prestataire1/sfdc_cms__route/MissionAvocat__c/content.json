@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "MissionAvocat",
+  "contentBody" : {
+    "activeViewId" : "MissionAvocat",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-missionavocat",
+    "urlPrefix" : "missionavocat"
+  },
+  "urlName" : "missionavocat"
+}

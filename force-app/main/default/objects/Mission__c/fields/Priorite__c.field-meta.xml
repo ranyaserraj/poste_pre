@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Priorite__c</fullName>
+    <label>Priorite</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Haute</fullName>
+                <default>false</default>
+                <label>Haute</label>
+            </value>
+            <value>
+                <fullName>Normale</fullName>
+                <default>false</default>
+                <label>Normale</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

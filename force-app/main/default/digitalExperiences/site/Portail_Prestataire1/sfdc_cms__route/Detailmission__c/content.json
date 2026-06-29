@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "Detailmission",
+  "contentBody" : {
+    "activeViewId" : "Detailmission",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-detailmission",
+    "urlPrefix" : "detailmission"
+  },
+  "urlName" : "detailmission"
+}

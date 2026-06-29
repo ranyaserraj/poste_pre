@@ -1,0 +1,69 @@
+<template>
+    <div class="history-card">
+
+        <div class="header-section">
+            <div class="title-block">
+                <h1 class="main-title">{titre}</h1>
+                <p class="sub-title">{sousTitre}</p>
+            </div>
+            <button class="btn-close" onclick={handleClose}>✕ Fermer</button>
+        </div>
+
+        <div class="filters-section">
+            <span class="filter-label">Filtrer :</span>
+            <template for:each={filters} for:item="filter">
+                <button key={filter.name}
+                        class={filter.class}
+                        onclick={handleFilterClick}
+                        data-name={filter.name}>
+                    {filter.name}
+                </button>
+            </template>
+        </div>
+
+        <div class="timeline-container">
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Chargement en cours" size="medium"></lightning-spinner>
+            </template>
+
+            <template if:false={isLoading}>
+                <template if:false={hasEvents}>
+                    <div class="empty-state">Aucun événement trouvé pour ce filtre.</div>
+                </template>
+
+                <template if:true={hasEvents}>
+                    <div class="timeline">
+                        <template for:each={filteredEvents} for:item="event">
+                            <div key={event.id} class={event.rowClass}>
+
+                                <!-- Dot -->
+                                <div class="dot-wrap">
+                                    <div class={event.dotClass}></div>
+                                    <div class="vline"></div>
+                                </div>
+
+                                <!-- Contenu -->
+                                <div class="event-content">
+                                    <div class="event-title-row">
+                                        <template if:true={event.isDone}>
+                                            <span class="check-icon">✓</span>
+                                        </template>
+                                        <span class={event.titleClass}>{event.title}</span>
+                                        <template if:true={event.isDone}>
+                                            <span class="done-date">⏱{event.doneDate}</span>
+                                        </template>
+                                    </div>
+                                    <template if:true={event.description}>
+                                        <p class="event-description">{event.description}</p>
+                                    </template>
+                                </div>
+
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </template>
+        </div>
+
+    </div>
+</template>

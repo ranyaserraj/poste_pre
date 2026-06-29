@@ -17,16 +17,26 @@
   --dm-font: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
   display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
   font-family: var(--dm-font);
   -webkit-font-smoothing: antialiased;
 }
 
 .dm-root {
-  max-width: 1080px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 .dm-shell {
+  width: 100%;
+  box-sizing: border-box;
   background: var(--dm-surface);
   border: 1px solid var(--dm-line);
   border-radius: var(--dm-radius);
@@ -35,7 +45,7 @@
 }
 
 .dm-topbar {
-  padding: 14px 20px 0;
+  padding: 8px 20px 0;
   background: #fff;
 }
 
@@ -174,7 +184,7 @@
   font-weight: 500;
 }
 
-/* Stepper statut : points + chevrons légers */
+/* Path statut — lightning-progress-indicator (SLDS natif) */
 .dm-path-wrap {
   margin-top: 20px;
   padding-top: 16px;
@@ -191,83 +201,21 @@
   border: 1px solid rgba(185, 28, 28, 0.15);
 }
 
-.dm-stepper {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 0;
-  margin: 0;
-  padding: 0;
+.dm-path-wrap lightning-progress-indicator {
+  display: block;
+  width: 100%;
 }
 
-.dm-step-wrap {
-  display: inline-flex;
-  align-items: center;
-}
-
-.dm-step-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 2px;
-}
-
-.dm-step-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #d1d5db;
-  flex-shrink: 0;
-}
-
-.dm-step-lbl {
+.dm-path-statut-lbl {
+  margin: 10px 0 0;
+  padding-left: 2px;
   font-size: 13px;
-  font-weight: 500;
-  color: #9ca3af;
-  white-space: nowrap;
+  color: var(--dm-muted);
 }
 
-.dm-step-item--past .dm-step-dot {
-  background: var(--dm-green);
-}
-
-.dm-step-item--past .dm-step-lbl {
-  color: var(--dm-green);
+.dm-path-statut-lbl strong {
+  color: var(--dm-ink);
   font-weight: 600;
-}
-
-.dm-step-item--current .dm-step-dot {
-  width: 10px;
-  height: 10px;
-  background: var(--dm-blue);
-  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.2);
-}
-
-.dm-step-item--current .dm-step-lbl {
-  color: var(--dm-blue);
-  font-weight: 700;
-}
-
-.dm-step-item--future .dm-step-dot {
-  background: #e5e7eb;
-}
-
-.dm-step-item--future .dm-step-lbl {
-  color: #9ca3af;
-}
-
-.dm-step-item--muted .dm-step-dot,
-.dm-step-item--muted .dm-step-lbl {
-  opacity: 0.45;
-}
-
-.dm-step-chev {
-  color: #d1d5db;
-  font-size: 18px;
-  font-weight: 300;
-  line-height: 1;
-  padding: 0 6px;
-  user-select: none;
 }
 
 /* Résumé : libellés caps, pas de cadres */
@@ -435,6 +383,11 @@
   padding-bottom: 12px;
 }
 
+.dm-card-body--docs {
+  padding-top: 8px;
+  padding-bottom: 12px;
+}
+
 .dm-fields {
   margin: 0;
   padding: 0;
@@ -530,8 +483,318 @@
   line-height: 1.55;
 }
 
-.dm-chat {
-  padding: 4px 0;
+/* ═══════════════════════════════════════════════════
+   Onglet Personnes impliquées (AT — Contrôle médicale)
+   ═══════════════════════════════════════════════════ */
+
+.dm-pi-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 0;
+}
+
+.dm-pi-loading-txt {
+  color: var(--dm-muted);
+  font-size: 14px;
+}
+
+.dm-pi-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  border-radius: 10px;
+  padding: 14px 16px;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.dm-pi-error-icn {
+  flex-shrink: 0;
+  margin-top: 1px;
+  --slds-c-icon-color-foreground-default: #b91c1c;
+}
+
+.dm-pi-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0 18px;
+  border-bottom: 1px solid var(--dm-line);
+  margin-bottom: 20px;
+}
+
+.dm-pi-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #eff6ff;
+  flex-shrink: 0;
+  --slds-c-icon-color-foreground-default: #1d4ed8;
+}
+
+.dm-pi-header-text {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dm-ink);
+}
+
+.dm-pi-header-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: var(--dm-blue);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dm-pi-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dm-pi-source-icn {
+  --slds-c-icon-color-foreground-default: #15803d;
+}
+
+/* Liste de cartes */
+.dm-pi-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dm-pi-card {
+  display: flex;
+  align-items: stretch;
+  background: #fff;
+  border: 1px solid var(--dm-line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.dm-pi-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+/* Bande latérale colorée */
+.dm-personne-band {
+  width: 6px;
+  flex-shrink: 0;
+}
+
+.dm-personne-band--victime  { background: #ef4444; }
+.dm-personne-band--assure   { background: #22c55e; }
+.dm-personne-band--tiers    { background: #f59e0b; }
+.dm-personne-band--temoin   { background: #8b5cf6; }
+
+/* Intérieur carte */
+.dm-pi-card-main {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+  flex: 1;
+}
+
+/* Avatar initiales */
+.dm-personne-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.04em;
+}
+
+.dm-personne-avatar--victime {
+  background: linear-gradient(135deg, #dc2626, #ef4444);
+}
+.dm-personne-avatar--assure {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+}
+.dm-personne-avatar--tiers {
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+}
+.dm-personne-avatar--temoin {
+  background: linear-gradient(135deg, #7c3aed, #8b5cf6);
+}
+
+/* Corps de la carte */
+.dm-pi-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dm-pi-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dm-pi-fullname {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--dm-ink);
+  word-break: break-word;
+}
+
+/* Badge type */
+.dm-personne-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dm-personne-badge--victime {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fca5a5;
+}
+.dm-personne-badge--assure {
+  background: #f0fdf4;
+  color: #16a34a;
+  border: 1px solid #86efac;
+}
+.dm-personne-badge--tiers {
+  background: #fffbeb;
+  color: #d97706;
+  border: 1px solid #fde68a;
+}
+.dm-personne-badge--temoin {
+  background: #f5f3ff;
+  color: #7c3aed;
+  border: 1px solid #c4b5fd;
+}
+
+/* Grille de détails */
+.dm-pi-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px 24px;
+  margin: 0;
+  padding: 0;
+}
+
+.dm-pi-detail-item--wide {
+  grid-column: 1 / -1;
+}
+
+.dm-pi-fullname {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--dm-ink);
+}
+
+.dm-pi-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+}
+
+.dm-pi-detail-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #9ca3af;
+  margin: 0;
+}
+
+.dm-pi-detail-val {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dm-ink);
+  margin: 0;
+}
+
+/* État de santé coloré */
+.dm-personne-etat {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dm-ink);
+  margin: 0;
+}
+
+.dm-personne-etat--ok {
+  color: #15803d;
+}
+
+.dm-personne-etat--warn {
+  color: #d97706;
+}
+
+.dm-personne-etat--severe {
+  color: #b91c1c;
+}
+
+/* État vide */
+.dm-pi-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 24px;
+  color: var(--dm-muted);
+  text-align: center;
+}
+
+.dm-pi-empty-icn {
+  --slds-c-icon-color-foreground-default: #d1d5db;
+}
+
+.dm-pi-empty-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--dm-ink);
+}
+
+.dm-pi-empty-sub {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 @media (max-width: 640px) {
@@ -542,15 +805,6 @@
   .dm-summary-strip {
     flex-direction: column;
     gap: 16px;
-  }
-
-  .dm-step-lbl {
-    font-size: 12px;
-  }
-
-  .dm-step-chev {
-    padding: 0 4px;
-    font-size: 16px;
   }
 
   .dm-field-row {

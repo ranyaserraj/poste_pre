@@ -5,6 +5,12 @@
 # Salesforce cache
 .sf/
 .sfdx/
+
+# Local retrieve / debug temp
+.tmp-*/
+.tmp-*.json
+retrieved-*/
+*.log
 .localdevserver/
 deploy-options.json
 

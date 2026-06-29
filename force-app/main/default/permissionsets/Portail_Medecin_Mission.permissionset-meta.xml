@@ -3,6 +3,23 @@
     <label>Portail Médecin — Mission</label>
     <hasActivationRequired>false</hasActivationRequired>
 
+    <classAccesses>
+        <apexClass>MissionMessageController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>MissionPortailController7</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>MedecinKpiController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>AvocatKpiController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+
     <!-- Ensure Mission record type "Medecin" is visible -->
     <recordTypeVisibilities>
         <recordType>Mission__c.Medecin</recordType>
@@ -116,6 +133,12 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Mission__c.Type_Sinistre__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Mission__c.Statut__c</field>
         <readable>true</readable>
     </fieldPermissions>
 

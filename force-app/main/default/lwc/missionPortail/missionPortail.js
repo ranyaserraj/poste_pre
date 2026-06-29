@@ -1,5 +1,4 @@
 import { LightningElement, wire, track, api } from 'lwc';
-import { NavigationMixin } from 'lightning/navigation';
 import { ShowToastEvent }                     from 'lightning/platformShowToastEvent';
 import basePath                               from '@salesforce/community/basePath';
 import { getRecord, getFieldValue }           from 'lightning/uiRecordApi';
@@ -14,6 +13,7 @@ import getMissionRecordTypeName from '@salesforce/apex/MissionPortailController7
 import getStatutOptions         from '@salesforce/apex/MissionPortailController7.getStatutOptions';
 import getBrancheOptions        from '@salesforce/apex/MissionPortailController7.getBrancheOptions';
 import getColorMapping          from '@salesforce/apex/MissionPortailController7.getColorMapping';
+import { buildMissionDetailQueryString, consumePendingStatutFilter } from 'c/missionUrlUtils';
 import getDisplayColumns        from '@salesforce/apex/MissionPortailController7.getDisplayColumns';
 
 /* ── UTILITAIRES ── */
@@ -89,19 +89,18 @@ function tagColumn(col) {
         isDocuments     : col.apiName === 'documents',
         isMessagerie    : col.apiName === 'messagerie',
         isHonoraires    : col.apiName === 'honoraires',
+        isNatureMission : col.apiName === 'natureMission',
     };
 }
 
-export default class MissionPortail8 extends NavigationMixin(LightningElement) {
+export default class MissionPortail8 extends LightningElement {
 
     /* ── PROPS ── */
     @api recordId;
 
     /**
-     * Variante de la fiche détail après clic sur une ligne.
-     * 'medecin' = ouvre la page Experience dédiée **uniquement** si le compte prestataire
-     *             connecté est un record type Médecin (sinon fiche inline générique).
-     * 'default' = clic ligne → page Experience détail (standard__webPage, ex. …/mission-detail?c__missionId=…).
+     * Variante médecin : permet de surcharger le slug via medecinDetailUrlSlug.
+     * La cible réelle dépend du record type du compte prestataire (médecin, avocat, etc.).
      */
     @api detailVariant = 'default';
 
@@ -118,8 +117,7 @@ export default class MissionPortail8 extends NavigationMixin(LightningElement) {
     @api medecinDetailUrlSlug;
 
     /**
-     * Segment de page détail pour les prestataires **non** médecin (navigation standard__webPage).
-     * Ex. mission-detail → URL {basePath}/mission-detail?c__missionId=… (équivalent /PP/mission-detail si basePath=/PP).
+     * Repli si le record type prestataire n’est pas reconnu (ancienne page mission-detail).
      */
     @api nonMedecinDetailUrlPath = 'mission-detail';
 
@@ -139,22 +137,48 @@ export default class MissionPortail8 extends NavigationMixin(LightningElement) {
         this.accountObjectInfo = data || null;
     }
 
-    _isMedecinPrestataireAccount() {
-        const fromGate = (this.gateAccountRtDevName || '').trim().toLowerCase();
+    _getAccountRtDeveloperName() {
+        const fromGate = (this.gateAccountRtDevName || '').trim();
         if (fromGate) {
-            return fromGate === 'medecin' || fromGate.includes('medecin');
+            return fromGate;
         }
         if (!this.accountObjectInfo || !this.accountRecordTypeId) {
-            return false;
+            return '';
         }
         const infos = this.accountObjectInfo.recordTypeInfos || {};
         const rt = Object.values(infos).find((i) => i?.recordTypeId === this.accountRecordTypeId);
-        const dn = (rt?.developerName || '').toLowerCase();
-        return dn === 'medecin' || dn.includes('medecin');
+        return rt?.developerName || '';
     }
 
-    get useMedecinDetail() {
-        return (this.detailVariant || 'default') === 'medecin' && this._isMedecinPrestataireAccount();
+    /**
+     * Segment d’URL Experience selon le record type du compte prestataire connecté.
+     */
+    _resolveDetailUrlSlug() {
+        const dn = (this._getAccountRtDeveloperName() || '').toLowerCase();
+
+        if (dn.includes('medecin')) {
+            if ((this.detailVariant || '') === 'medecin') {
+                const explicit = normalizeValue(this.medecinDetailUrlSlug);
+                if (explicit) {
+                    return explicit;
+                }
+            }
+            return 'missionmedecin';
+        }
+        if (dn.includes('avocat')) {
+            return 'missionavocat';
+        }
+        if (dn.includes('opticien')) {
+            return 'mission-opticien';
+        }
+        if (dn.includes('clinique')) {
+            return 'missionclinique';
+        }
+        if (dn.includes('expert')) {
+            return 'missionexpertrd';
+        }
+
+        return (normalizeValue(this.nonMedecinDetailUrlPath) || 'mission-detail').replace(/^\/+/, '');
     }
 
     /* ── STATE ── */
@@ -175,6 +199,17 @@ export default class MissionPortail8 extends NavigationMixin(LightningElement) {
 
     isLoading = true;
     hasError  = false;
+
+    connectedCallback() {
+        this._applyPendingStatutFilter();
+    }
+
+    _applyPendingStatutFilter() {
+        const statut = consumePendingStatutFilter();
+        if (statut) {
+            this.filterStatut = statut;
+        }
+    }
 
     /* ── WIRE : RecordTypeId du compte ── */
     @wire(getRecord, { recordId: '$recordId', fields: [ACCOUNT_RT_FIELD] })
@@ -335,7 +370,8 @@ export default class MissionPortail8 extends NavigationMixin(LightningElement) {
             result = result.filter(m =>
                 m.Numero_mission?.toLowerCase().includes(term) ||
                 m.StatutLabel?.toLowerCase().includes(term)    ||
-                m.Branche?.toLowerCase().includes(term)
+                m.Branche?.toLowerCase().includes(term)        ||
+                m.Nature_Mission?.toLowerCase().includes(term)
             );
         }
         return result;
@@ -388,14 +424,9 @@ export default class MissionPortail8 extends NavigationMixin(LightningElement) {
         return `/${segs[0]}`;
     }
 
-    _navigateMedecinDetailPage(missionId) {
-        const pageName = normalizeValue(this.medecinDetailPageName) || 'MissionMedecin';
-        const slugFromApi = pageName.replace(/__c$/i, '');
-        const slugExplicit = normalizeValue(this.medecinDetailUrlSlug);
-        // Champ « URL » de la page Experience = en général tout en minuscules (ex. missionmedecin), alors que le nom API garde des majuscules.
-        const slug = slugExplicit || slugFromApi.toLowerCase();
-        // LWR : le param peut être `missionId` (Builder) ou `c__missionId` (héritage Aura) — on envoie les deux.
-        const q = `missionId=${encodeURIComponent(missionId)}&c__missionId=${encodeURIComponent(missionId)}`;
+    _navigateToExperienceDetailPage(missionId, urlSlug) {
+        const slug = (urlSlug || 'mission-detail').replace(/^\/+/, '');
+        const q = buildMissionDetailQueryString(missionId);
         const pathSeg = encodeURIComponent(slug);
         const origin = window.location.origin;
 
@@ -430,10 +461,7 @@ export default class MissionPortail8 extends NavigationMixin(LightningElement) {
     handleFilterBranche(evt) { this.filterBranche = evt.target.value; }
     handleSearch(evt)        { this.searchTerm    = evt.target.value; }
 
-    /**
-     * Médecin (variante + compte RT médecin) : page Experience dédiée (_navigateMedecinDetailPage).
-     * Autres prestataires : même pattern que la navigation collègue (standard__webPage vers mission-detail + c__missionId).
-     */
+    /** Ouvre la fiche détail selon le record type du prestataire connecté. */
     handleRowClick(evt) {
         const id = evt.currentTarget.dataset.id;
         if (!isValidSalesforceId(id)) {
@@ -448,21 +476,9 @@ export default class MissionPortail8 extends NavigationMixin(LightningElement) {
             );
             return;
         }
-        // Variante médecin : page Experience dédiée seulement pour comptes prestataire « Médecin ».
-        if (this.useMedecinDetail) {
-            this._navigateMedecinDetailPage(id);
-            return;
-        }
 
-        // Prestataires autres que Médecin : navigation explicite vers la page Experience « mission-detail »
-        // (comportement équivalent à /PP/mission-detail?c__missionId=… — basePath injecté par Salesforce).
-        const pathSeg = (normalizeValue(this.nonMedecinDetailUrlPath) || 'mission-detail').replace(/^\/+/, '');
-        const root = (basePath || '/PP').replace(/\/+$/, '');
-        const url = `${root}/${pathSeg}?c__missionId=${encodeURIComponent(id)}`;
-        this[NavigationMixin.Navigate]({
-            type: 'standard__webPage',
-            attributes: { url },
-        });
+        const slug = this._resolveDetailUrlSlug();
+        this._navigateToExperienceDetailPage(id, slug);
     }
 
     handleRetour() {

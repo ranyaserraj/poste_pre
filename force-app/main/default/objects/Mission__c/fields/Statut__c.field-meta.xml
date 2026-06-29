@@ -39,6 +39,41 @@
                 <default>false</default>
                 <label>Annulée</label>
             </value>
+            <value>
+                <fullName>Prise en charge</fullName>
+                <default>false</default>
+                <label>Prise en charge</label>
+            </value>
+            <value>
+                <fullName>Rejetée</fullName>
+                <default>false</default>
+                <label>Rejetée</label>
+            </value>
+            <value>
+                <fullName>Expertise en cours</fullName>
+                <default>false</default>
+                <label>Expertise en cours</label>
+            </value>
+            <value>
+                <fullName>Rapport d&apos;expertise envoyé</fullName>
+                <default>false</default>
+                <label>Rapport d&apos;expertise envoyé</label>
+            </value>
+            <value>
+                <fullName>Rapport validé</fullName>
+                <default>false</default>
+                <label>Rapport validé</label>
+            </value>
+            <value>
+                <fullName>En cours de traitement</fullName>
+                <default>false</default>
+                <label>En cours de traitement</label>
+            </value>
+            <value>
+                <fullName>Rapport envoyé</fullName>
+                <default>false</default>
+                <label>Rapport envoyé</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

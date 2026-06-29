@@ -159,6 +159,13 @@ public without sharing class MissionEchangeLocalService {
         Integer apiMessageId,
         String sentAtIso
     ) {
+        MissionMessageController.MessageDto probe = new MissionMessageController.MessageDto();
+        probe.content = content;
+        probe.id = apiMessageId;
+        MissionMessageController.MessageDto existing = findArchivedInbound(missionSfId, probe);
+        if (existing != null) {
+            return existing;
+        }
         return insertExchange(
             missionSfId,
             content,
@@ -202,30 +209,90 @@ public without sharing class MissionEchangeLocalService {
                 }
             }
             Map<String, Schema.SObjectField> fMap = fieldMap();
-            List<String> fields = new List<String>{ 'Id', 'Contenu__c' };
-            addSelectField(fields, fMap, 'Source__c');
-            addSelectField(fields, fMap, 'Type_Expediteur__c');
+            List<String> fields = baseSelectFields(fMap);
             String q2 =
                 'SELECT ' +
                 String.join(fields, ', ') +
                 ' FROM ' +
                 OBJ +
-                ' WHERE Mission__c = :missionSfId AND Contenu__c = :content LIMIT 20';
+                ' WHERE Mission__c = :missionSfId ORDER BY CreatedDate DESC LIMIT 50';
+            Set<String> selected = new Set<String>(fields);
             for (SObject row : runSoql(
                 q2,
-                new Map<String, Object>{ 'missionSfId' => missionSfId, 'content' => content }
+                new Map<String, Object>{ 'missionSfId' => missionSfId }
             )) {
-                Set<String> selected = new Set<String>(fields);
-                if (isGestionnaireRow(row, selected) || SOURCE_INBOUND.equalsIgnoreCase(
-                    stringVal(fieldValue(row, selected, 'Source__c'))
-                )) {
-                    return true;
+                if (!sameNormalizedContent(content, stringVal(fieldValue(row, selected, 'Contenu__c')))) {
+                    continue;
                 }
+                if (isOutboundPendingRow(row, selected)) {
+                    continue;
+                }
+                return true;
             }
         } catch (Exception e) {
             // non bloquant
         }
         return false;
+    }
+
+    private static MissionMessageController.MessageDto findArchivedInbound(
+        Id missionSfId,
+        MissionMessageController.MessageDto api
+    ) {
+        if (!isAvailable() || missionSfId == null || api == null) {
+            return null;
+        }
+        try {
+            if (api.id != null) {
+                String apiField = apiMessageIdFieldApi();
+                if (apiField != null) {
+                    String q =
+                        'SELECT Id FROM ' +
+                        OBJ +
+                        ' WHERE Mission__c = :missionSfId AND ' +
+                        apiField +
+                        ' = :apiId ORDER BY CreatedDate ASC LIMIT 1';
+                    List<SObject> byId = runSoql(
+                        q,
+                        new Map<String, Object>{
+                            'missionSfId' => missionSfId,
+                            'apiId' => String.valueOf(api.id)
+                        }
+                    );
+                    if (!byId.isEmpty()) {
+                        return getById((Id) byId[0].get('Id'));
+                    }
+                }
+            }
+            if (String.isBlank(api.content)) {
+                return null;
+            }
+            String content = api.content.trim();
+            Map<String, Schema.SObjectField> fMap = fieldMap();
+            List<String> fields = baseSelectFields(fMap);
+            String q2 =
+                'SELECT ' +
+                String.join(fields, ', ') +
+                ' FROM ' +
+                OBJ +
+                ' WHERE Mission__c = :missionSfId ORDER BY CreatedDate ASC LIMIT 50';
+            Set<String> selected = new Set<String>(fields);
+            for (SObject row : runSoql(
+                q2,
+                new Map<String, Object>{ 'missionSfId' => missionSfId }
+            )) {
+                if (!sameNormalizedContent(content, stringVal(fieldValue(row, selected, 'Contenu__c')))) {
+                    continue;
+                }
+                if (isOutboundPendingRow(row, selected)) {
+                    continue;
+                }
+                return getById((Id) row.get('Id'));
+            }
+        } catch (Exception e) {
+            // non bloquant
+        }
+        return null;
     }
 
     public static MissionMessageController.MessageDto markSynced(
@@ -616,6 +683,26 @@ public without sharing class MissionEchangeLocalService {
         }
         String typeExp = stringVal(fieldValue(row, selected, 'Type_Expediteur__c'));
         return typeExp != null && typeExp.toLowerCase().contains('gestion');
+    }
+
+    private static Boolean isInboundGestionnaireArchiveRow(SObject row, Set<String> selected) {
+        if (isGestionnaireRow(row, selected)) {
+            return true;
+        }
+        if (selectedContains(selected, 'Source__c')) {
+            String src = stringVal(fieldValue(row, selected, 'Source__c'));
+            if (SOURCE_INBOUND.equalsIgnoreCase(src)) {
+                return true;
+            }
+        }
+        return isLikelyInboundGestionnaireRow(row, selected);
+    }
+
+    private static Boolean sameNormalizedContent(String left, String right) {
+        if (String.isBlank(left) || String.isBlank(right)) {
+            return false;
+        }
+        return left.trim().equalsIgnoreCase(right.trim());
     }
 
     private static Boolean isOutboundPrestataireRow(SObject row, Set<String> selected) {

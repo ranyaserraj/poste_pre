@@ -1,0 +1,53 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "MissionExpertRD",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "id" : "69b27a14-f134-4caf-94d5-26c901147ae4",
+        "name" : "header",
+        "title" : "header",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : { },
+          "definition" : "c:detailMissionExpertRD",
+          "id" : "dad79606-a064-44d0-be07-000d875f3936",
+          "type" : "component"
+        } ],
+        "id" : "c52d9153-a52b-466d-b28c-476baca5ba0c",
+        "name" : "content",
+        "title" : "content",
+        "type" : "region"
+      }, {
+        "id" : "094eee88-22dd-4eb4-8430-280ccc063b5f",
+        "name" : "footer",
+        "title" : "footer",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "pageTitle" : "MissionExpertRD",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "403ec512-8eb4-4723-afe4-0649d9f1d07c",
+          "type" : "component"
+        } ],
+        "id" : "77317587-a6af-4900-bc23-aeae10ec6119",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsOneColLayout",
+      "id" : "235af841-c8a4-419f-887e-66761432fe83",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "custom-missionexpertrd"
+  },
+  "urlName" : "missionexpertrd"
+}

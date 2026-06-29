@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "MissionMedecin",
+  "contentBody" : {
+    "activeViewId" : "MissionMedecin",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-missionmedecin",
+    "urlPrefix" : "missionmedecin"
+  },
+  "urlName" : "missionmedecin"
+}

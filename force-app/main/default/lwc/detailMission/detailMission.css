@@ -1,5 +1,15 @@
+:host {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
 .mission-detail-card {
+    width: 100%;
+    max-width: none;
+    margin: 0;
     padding: 1rem;
+    box-sizing: border-box;
 }
 
 .card {

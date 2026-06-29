@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "Mission Opticien",
+  "contentBody" : {
+    "activeViewId" : "Mission_Opticien",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-mission-opticien",
+    "urlPrefix" : "mission-opticien"
+  },
+  "urlName" : "mission-opticien"
+}

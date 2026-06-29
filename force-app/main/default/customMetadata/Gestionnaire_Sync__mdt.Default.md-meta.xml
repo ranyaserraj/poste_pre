@@ -10,4 +10,24 @@
         <field>Gestionnaire_Id__c</field>
         <value xsi:type="xsd:string">G123</value>
     </values>
+    <values>
+        <field>Default_Numero_Police__c</field>
+        <value xsi:type="xsd:string">2052026000002</value>
+    </values>
+    <values>
+        <field>Default_Numero_Police_AT__c</field>
+        <value xsi:type="xsd:string">2052026000002</value>
+    </values>
+    <values>
+        <field>Default_Nom_Societe__c</field>
+        <value xsi:type="xsd:string">Société test portail</value>
+    </values>
+    <values>
+        <field>Default_Numero_Sinistre__c</field>
+        <value xsi:type="xsd:string">SIN-TEST-001</value>
+    </values>
+    <values>
+        <field>Default_Type_Sinistre__c</field>
+        <value xsi:type="xsd:string">AT</value>
+    </values>
 </CustomMetadata>

@@ -15,6 +15,22 @@ export default class PortalHeader extends NavigationMixin(LightningElement) {
     userInitials = '...';
     isMenuOpen = false;
 
+    connectedCallback() {
+        this._syncLayoutOffsetFromStorage();
+    }
+
+    _syncLayoutOffsetFromStorage() {
+        const path = window.location.pathname || '';
+        const isPublicPage = /\/login|\/register|\/forgotpassword|\/checkpassword/i.test(path);
+        const expanded = localStorage.getItem('sidebarExpanded') !== 'false';
+        const width = isPublicPage ? '0px' : (expanded ? '260px' : '72px');
+        if (!isPublicPage && !document.documentElement.classList.contains('portal-has-sidebar')) {
+            document.documentElement.classList.add('portal-has-sidebar');
+        }
+        document.documentElement.style.setProperty('--portal-sidebar-width', width);
+        document.documentElement.style.setProperty('--portal-header-height', '64px');
+    }
+
     @wire(getRecord, { recordId: USER_ID, fields: [NAME_FIELD, TECH_TYPE_FIELD] })
     wiredUser({ error, data }) {
         if (data) {

@@ -280,15 +280,17 @@
                 </template>
               </template>
 
-              <div class="slds-col slds-size_1-of-1 slds-m-top_large">
-                <lightning-input
-                  type="checkbox"
-                  name="sinistreNonOuvert"
-                  label="Sinistre non ouvert"
-                  checked={sinistreNonOuvert}
-                  onchange={handleSinistreNonOuvertChange}
-                ></lightning-input>
-              </div>
+              <template if:true={isATControle}>
+                <div class="slds-col slds-size_1-of-1 slds-m-top_large">
+                  <lightning-input
+                    type="checkbox"
+                    name="sinistreNonOuvert"
+                    label="Sinistre non ouvert"
+                    checked={sinistreNonOuvert}
+                    onchange={handleSinistreNonOuvertChange}
+                  ></lightning-input>
+                </div>
+              </template>
             </div>
           </template>
 

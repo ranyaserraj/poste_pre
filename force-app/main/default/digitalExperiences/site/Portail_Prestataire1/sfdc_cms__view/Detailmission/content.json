@@ -1,0 +1,77 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "Detailmission",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "id" : "257a7e85-8711-467b-9e31-62db657fe6b0",
+        "name" : "header",
+        "title" : "header",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "c:historiquePhase",
+          "id" : "9e098064-2de0-4563-b5cb-e8b0a0927e40",
+          "type" : "component"
+        } ],
+        "id" : "9ddb4a14-0b2c-4edd-908f-912583fd03f7",
+        "name" : "content",
+        "title" : "content",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : { },
+          "definition" : "c:instructionsGestionnaire",
+          "id" : "21a00427-c30a-4a1b-b22e-3f9bd7f0d082",
+          "type" : "component"
+        } ],
+        "id" : "d05e941c-0fb5-4bac-88d1-507d39348374",
+        "name" : "sidebar",
+        "title" : "sidebar",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : { },
+          "definition" : "c:echangeMission",
+          "id" : "274b6f79-2804-4baa-a33f-e3b75898a4c2",
+          "type" : "component"
+        } ],
+        "id" : "2e5c9701-93f9-49fc-a20b-a1d54d0c7bb5",
+        "name" : "sidebarAlt",
+        "title" : "sidebarAlt",
+        "type" : "region"
+      }, {
+        "id" : "bca43973-331b-43ab-a69a-fc428f245ee8",
+        "name" : "footer",
+        "title" : "footer",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "pageTitle" : "Detailmission",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "ad5f696d-0a91-4da2-9637-08153b84e0c9",
+          "type" : "component"
+        } ],
+        "id" : "7e6aaddb-510b-4b41-a5d4-beacc341d628",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsThreeCol444Layout",
+      "id" : "e4bd72ec-8efe-45cc-ab17-4e501276b1ff",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "custom-detailmission"
+  },
+  "urlName" : "detailmission"
+}

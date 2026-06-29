@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "instruction2",
+  "contentBody" : {
+    "activeViewId" : "instruction2",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-instruction2",
+    "urlPrefix" : "instruction2"
+  },
+  "urlName" : "instruction2"
+}

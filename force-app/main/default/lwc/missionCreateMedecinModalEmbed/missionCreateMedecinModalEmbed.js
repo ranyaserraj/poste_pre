@@ -11,6 +11,8 @@ import ACCOUNT_OBJECT from '@salesforce/schema/Account';
 import ACCOUNT_BRANCHES from '@salesforce/schema/Account.Branches__c';
 import ACCOUNT_RECORD_TYPE_ID from '@salesforce/schema/Account.RecordTypeId';
 import getGateInfo from '@salesforce/apex/MissionCreateMedecinGateControllerCopy.getGateInfo';
+import basePath from '@salesforce/community/basePath';
+import { navigateToExperienceMissionDetail } from 'c/missionUrlUtils';
 
 const MISSION_OBJECT = 'Mission__c';
 
@@ -616,6 +618,7 @@ export default class MissionCreateMedecinModalEmbed extends LightningElement {
     this.numeroSinistre = '';
     this.referenceDossier = '';
     this.persons = [];
+    this.sinistreNonOuvert = false;
     this.clearErrors(['branche']);
     this.currentStep = 1;
   }
@@ -634,6 +637,7 @@ export default class MissionCreateMedecinModalEmbed extends LightningElement {
     this.numeroSinistre = '';
     this.referenceDossier = '';
     this.persons = [];
+    this.sinistreNonOuvert = false;
   }
   handleNumeroPoliceChange(e) {
     this.numeroPolice = e.detail.value;
@@ -903,13 +907,14 @@ export default class MissionCreateMedecinModalEmbed extends LightningElement {
         Nature_Mission__c: this.nature,
         Type_de_mission__c: 'Auto-missionnement',
         Type_de_prestation__c: 'Prémission',
+        Statut__c: 'Initiée',
       };
 
       if (this.prestataireAccountId) {
         fields.Prestataire__c = this.prestataireAccountId;
       }
 
-      fields.Sinistre_non_ouvert__c = this.sinistreNonOuvert;
+      fields.Sinistre_non_ouvert__c = this.isATControle && this.sinistreNonOuvert;
 
       if (this.numeroPolice?.trim()) {
         fields.Numero_police__c = this.numeroPolice.trim();
@@ -949,7 +954,8 @@ export default class MissionCreateMedecinModalEmbed extends LightningElement {
         minimalFields.Nature_Mission__c = this.nature;
         minimalFields.Type_de_mission__c = 'Auto-missionnement';
         minimalFields.Type_de_prestation__c = 'Prémission';
-        minimalFields.Sinistre_non_ouvert__c = this.sinistreNonOuvert;
+        minimalFields.Statut__c = 'Initiée';
+        minimalFields.Sinistre_non_ouvert__c = this.isATControle && this.sinistreNonOuvert;
         if (this.numeroPolice?.trim()) {
           minimalFields.Numero_police__c = this.numeroPolice.trim();
         }
@@ -971,7 +977,11 @@ export default class MissionCreateMedecinModalEmbed extends LightningElement {
       );
 
       this.isOpen = false;
-      void created;
+
+      const missionId = created?.id;
+      if (missionId && navigateToExperienceMissionDetail(missionId, 'missionmedecin', basePath)) {
+        return;
+      }
     } catch (e) {
       const msgs = normalizeLdsErrors(e);
       this.errorMessage =

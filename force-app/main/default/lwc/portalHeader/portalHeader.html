@@ -1,12 +1,5 @@
 <template>
     <header class="header">
-        <div class="header-left">
-            <div class="logo-container">
-                <lightning-icon icon-name="utility:clock" variant="inverse" size="small" class="logo-icon"></lightning-icon>
-                <h1 class="portal-title">{displayTitle}</h1>
-            </div>
-        </div>
-
         <div class="header-center">
             <div class="info-pill">
                 <span class="pill-value">{displayInfo}</span>
@@ -21,8 +14,8 @@
 
         <div class="header-right">
             <button class="notification-btn" title="Notifications">
-                <lightning-icon icon-name="utility:notification" variant="inverse" size="xx-small"></lightning-icon>
-                <div class="dot"></div>
+                <lightning-icon icon-name="utility:notification" size="xx-small"></lightning-icon>
+                <span class="dot" aria-hidden="true"></span>
             </button>
             <div class="user-menu-container">
                 <button class="user-profile-trigger" onclick={toggleMenu}>

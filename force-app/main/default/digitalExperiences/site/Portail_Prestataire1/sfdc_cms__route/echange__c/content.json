@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "echange",
+  "contentBody" : {
+    "activeViewId" : "echange",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-echange",
+    "urlPrefix" : "echange"
+  },
+  "urlName" : "echange"
+}

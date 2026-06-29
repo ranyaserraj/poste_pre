@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "dashboard",
+  "contentBody" : {
+    "activeViewId" : "dashboard",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-dashboard",
+    "urlPrefix" : "dashboard"
+  },
+  "urlName" : "dashboard"
+}

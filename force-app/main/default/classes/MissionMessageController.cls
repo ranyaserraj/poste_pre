@@ -61,24 +61,11 @@ public without sharing class MissionMessageController {
             return gate;
         }
 
-        List<Mission__c> rows = [
-            SELECT
-                Id,
-                Prestataire__c,
-                Type_Prestataire__c,
-                Numero_mission2__c,
-                ParentId__c,
-                Id_Externe_API__c
-            FROM Mission__c
-            WHERE Id = :mid AND Prestataire__c = :accountId
-            LIMIT 1
-        ];
-        if (rows.isEmpty()) {
+        Mission__c m = loadMissionForPortalUser(mid, accountId);
+        if (m == null) {
             gate.disabledMessage = 'Mission introuvable ou accès refusé.';
             return gate;
         }
-
-        Mission__c m = rows[0];
         gate.typePrestataire = m.Type_Prestataire__c;
         gate.numeroMissionGestionnaire = MissionMessagingUtil.primaryNumeroMission(m);
 
@@ -187,10 +174,33 @@ public without sharing class MissionMessageController {
             if (api == null || !isGestionnaireApiMessage(api)) {
                 continue;
             }
+            if (isApiMessageAlreadyLocal(local, api)) {
+                continue;
+            }
             prepareGestionnaireDisplayDto(api);
             merged.add(api);
         }
         return sortMessagesBySentAt(merged);
+    }
+
+    private static Boolean isApiMessageAlreadyLocal(List<MessageDto> local, MessageDto api) {
+        if (local == null || api == null || local.isEmpty()) {
+            return false;
+        }
+        for (MessageDto loc : local) {
+            if (loc == null || loc.isMine == true) {
+                continue;
+            }
+            if (api.id != null && loc.id != null && api.id == loc.id) {
+                return true;
+            }
+            if (String.isNotBlank(api.content)
+                && String.isNotBlank(loc.content)
+                && api.content.trim().equalsIgnoreCase(loc.content.trim())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void prepareGestionnaireDisplayDto(MessageDto api) {
@@ -770,22 +780,10 @@ public without sharing class MissionMessageController {
             throw new AuraHandledException('Utilisateur sans compte prestataire associé.');
         }
 
-        List<Mission__c> rows = [
-            SELECT
-                Id,
-                Prestataire__c,
-                Type_Prestataire__c,
-                Numero_mission2__c,
-                ParentId__c
-            FROM Mission__c
-            WHERE Id = :mid AND Prestataire__c = :accountId
-            LIMIT 1
-        ];
-        if (rows.isEmpty()) {
+        Mission__c m = loadMissionForPortalUser(mid, accountId);
+        if (m == null) {
             throw new AuraHandledException('Mission introuvable ou accès refusé.');
         }
-
-        Mission__c m = rows[0];
         if (isAvocatMission(m)) {
             throw new AuraHandledException(
                 'La messagerie par mission n\'est pas disponible pour le profil Avocat.'
@@ -895,6 +893,24 @@ public without sharing class MissionMessageController {
         }
         String t = m.Type_Prestataire__c;
         return t != null && t.equalsIgnoreCase('Avocat');
+    }
+
+    /**
+     * Même périmètre que MissionController.MissionDetailHelper.getDetails :
+     * mission accessible par Id si l'utilisateur portail a un compte (pas de filtre Prestataire__c).
+     */
+    private static Mission__c loadMissionForPortalUser(Id mid, Id accountId) {
+        if (mid == null || accountId == null) {
+            return null;
+        }
+
+        List<Mission__c> rows = (List<Mission__c>) Database.queryWithBinds(
+            'SELECT Id, Prestataire__c, Type_Prestataire__c, Numero_mission2__c, ParentId__c' +
+                ' FROM Mission__c WHERE Id = :mid LIMIT 1',
+            new Map<String, Object>{ 'mid' => mid },
+            AccessLevel.SYSTEM_MODE
+        );
+        return rows.isEmpty() ? null : rows[0];
     }
 
     private static Id currentAccountId() {

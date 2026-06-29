@@ -1,0 +1,103 @@
+:host {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    --shell-content-bg: #f5f7fa;
+    --shell-content-max: 1400px;
+    --header-height: 64px;
+}
+
+.prestataire-app {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    min-height: 100vh;
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--shell-content-bg);
+}
+
+/* ===== SIDEBAR ===== */
+.app-sidebar {
+    min-height: 100vh;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    left: 0;
+    flex-shrink: 0;
+    z-index: 100;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.app-sidebar::-webkit-scrollbar { width: 4px; }
+.app-sidebar::-webkit-scrollbar-track { background: transparent; }
+.app-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+/* ===== BODY (colonne droite) ===== */
+.app-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+/* ===== HEADER ===== */
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    width: 100%;
+    background: #ffffff;
+    flex-shrink: 0;
+}
+
+/* ===== MAIN CONTENT ===== */
+.prestataire-shell__main {
+    flex: 1;
+    width: 100%;
+    max-width: var(--shell-content-max);
+    margin-left: auto;
+    margin-right: auto;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 24px 32px 32px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .prestataire-app {
+        flex-direction: column;
+    }
+
+    .app-sidebar {
+        width: 100% !important;
+        min-height: auto;
+        height: auto;
+        position: relative;
+        order: 2;
+    }
+
+    .app-body {
+        order: 1;
+        min-height: auto;
+        height: auto;
+        overflow-y: visible;
+    }
+
+    .app-header {
+        position: relative;
+    }
+
+    .prestataire-shell__main {
+        max-width: 100%;
+        padding: 16px;
+    }
+}

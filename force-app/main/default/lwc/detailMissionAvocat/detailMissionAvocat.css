@@ -1,0 +1,862 @@
+/* -------------------------------------------------------------------
+   DETAIL MISSION AVOCAT - DESIGN INSPIRÉ HEADER & SIDEBAR
+   Version complète avec support des phases dynamiques
+------------------------------------------------------------------- */
+:host {
+    --bg-page: #f1f5f9;
+    --card-white: #ffffff;
+    --card-glass: rgba(255, 255, 255, 0.96);
+    --accent-cyan: #22d3ee;
+    --accent-blue: #0176d3;
+    --accent-red: #ef4444;
+    --accent-orange: #fe9339;
+    --text-dark: #0f172a;
+    --text-muted: #475569;
+    --border-light: #e2e8f0;
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+}
+
+.dma-main-content {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+}
+
+/* Conteneur principal de la mission */
+.dma-wrap {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    box-sizing: border-box;
+    padding: 24px 32px;
+    background: var(--bg-page);
+    min-height: calc(100vh - 64px);
+}
+
+/* ========== LOADING & ERREUR ========== */
+.dma-loading, .dma-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    background: var(--card-white);
+    border-radius: 28px;
+    box-shadow: var(--shadow-lg);
+    gap: 1rem;
+}
+
+.dma-spinner {
+    display: flex;
+    gap: 8px;
+}
+.dma-spinner span {
+    width: 12px;
+    height: 12px;
+    background: var(--accent-cyan);
+    border-radius: 50%;
+    animation: bounce 0.6s infinite alternate;
+}
+.dma-spinner span:nth-child(2) { animation-delay: 0.2s; background: var(--accent-blue); }
+.dma-spinner span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce {
+    to { transform: translateY(-12px); opacity: 0.6; }
+}
+.dma-error {
+    color: var(--accent-red);
+    text-align: center;
+}
+
+/* ========== HEADER MISSION ========== */
+.dma-header {
+    background: var(--card-glass);
+    backdrop-filter: blur(2px);
+    border-radius: 28px;
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 28px;
+    border: 1px solid rgba(255,255,255,0.3);
+    overflow: hidden;
+    transition: var(--transition-fast);
+}
+.dma-header:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-xl);
+}
+.dma-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 24px 28px 16px 28px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.dma-mission-num-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.dma-mission-num {
+    font-size: 1.6rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    letter-spacing: -0.02em;
+}
+.dma-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f1f5f9;
+    padding: 4px 12px;
+    border-radius: 40px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+.dma-bdot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+.dma-branche-badge {
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 4px 12px;
+    border-radius: 40px;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+.dma-urgent-badge {
+    background: #fee2e2;
+    color: var(--accent-red);
+    padding: 4px 12px;
+    border-radius: 40px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.dma-mission-nature {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    max-width: 500px;
+}
+.dma-header-actions .dma-btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border-light);
+    padding: 8px 20px;
+    border-radius: 40px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.dma-header-actions .dma-btn-ghost:hover {
+    background: #f8fafc;
+    border-color: var(--accent-cyan);
+    color: var(--accent-blue);
+}
+.dma-header-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 28px 20px 28px;
+    background: #f8fafc;
+    border-top: 1px solid var(--border-light);
+    font-size: 0.75rem;
+}
+.dma-meta-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.dma-meta-lbl {
+    font-weight: 500;
+    color: #64748b;
+    text-transform: uppercase;
+    font-size: 0.65rem;
+    letter-spacing: 0.03em;
+}
+.dma-meta-val {
+    font-weight: 600;
+    color: var(--text-dark);
+}
+.dma-mono {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    background: #eef2ff;
+    padding: 2px 6px;
+    border-radius: 8px;
+}
+.dma-meta-sep {
+    width: 1px;
+    height: 28px;
+    background: var(--border-light);
+}
+
+/* ========== BODY (2 COLONNES) ========== */
+.dma-body {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+}
+
+/* ----- SIDEBAR PHASES (timeline modern) ----- */
+.dma-phases-sidebar {
+    flex: 0 0 320px;
+    background: var(--card-white);
+    border-radius: 28px;
+    box-shadow: var(--shadow-md);
+    padding: 20px 0 24px 0;
+    transition: var(--transition-fast);
+    border: 1px solid rgba(255,255,255,0.5);
+    display: flex;
+    flex-direction: column;
+}
+.dma-phases-hdr {
+    padding: 0 20px 16px 20px;
+    border-bottom: 2px solid #f1f5f9;
+}
+.dma-phases-title {
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    display: block;
+}
+.dma-phases-hint {
+    font-size: 0.65rem;
+    color: #94a3b8;
+}
+.dma-phases-list {
+    padding: 8px 0 8px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+/* --- Éléments d'une phase (item, dot, status) --- */
+.dma-phase-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px 12px 0;
+    cursor: pointer;
+    border-radius: 20px;
+    transition: var(--transition-bounce);
+    position: relative;
+}
+.dma-phase-item:hover {
+    background: #f8fafc;
+    transform: translateX(4px);
+}
+.dma-phase-item--active {
+    background: linear-gradient(95deg, #eef2ff 0%, #ffffff 100%);
+    box-shadow: var(--shadow-sm);
+}
+.dma-phase-item--active .dma-phase-name {
+    color: var(--accent-blue);
+    font-weight: 700;
+}
+.dma-phase-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-top: 4px;
+    background: #cbd5e1;
+    flex-shrink: 0;
+}
+.dma-phase-dot--active {
+    background: var(--accent-cyan);
+    box-shadow: 0 0 0 3px rgba(34,211,238,0.3);
+}
+.dma-phase-dot--done {
+    background: #10b981;
+}
+.dma-vline {
+    width: 2px;
+    background: #e2e8f0;
+    margin-left: 5px;
+    height: 100%;
+    min-height: 40px;
+}
+.dma-phase-info {
+    flex: 1;
+}
+.dma-phase-name {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--text-dark);
+    display: block;
+    margin-bottom: 2px;
+}
+.dma-phase-meta {
+    font-size: 0.65rem;
+    color: #64748b;
+    display: block;
+    margin-bottom: 4px;
+}
+.dma-phase-dossier {
+    font-size: 0.6rem;
+    background: #f1f5f9;
+    padding: 2px 8px;
+    border-radius: 20px;
+    display: inline-block;
+    margin: 4px 0;
+}
+.dma-phase-status {
+    font-size: 0.6rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    display: inline-block;
+    background: #f1f5f9;
+    color: #475569;
+}
+.dma-phase-status--active {
+    background: #dcfce7;
+    color: #16a34a;
+}
+.dma-phase-status--done {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+/* Message "aucune phase" */
+.dma-no-phases {
+    text-align: center;
+    padding: 32px 16px;
+    color: #94a3b8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+.dma-no-phases svg {
+    stroke: #cbd5e1;
+}
+.dma-no-phases p {
+    font-weight: 600;
+    margin: 0;
+}
+.dma-no-phases span {
+    font-size: 0.7rem;
+}
+
+/* Bouton d'ajout phase (c-creer-phase-avocat) en bas de sidebar */
+.dma-phases-sidebar c-creer-phase-avocat {
+    margin: 20px 16px 0 16px;
+}
+c-creer-phase-avocat {
+    display: block;
+}
+
+/* ----- CONTENU PRINCIPAL PHASE ----- */
+.dma-phase-content {
+    flex: 1;
+    min-width: 0;
+    background: var(--card-white);
+    border-radius: 28px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    transition: var(--transition-fast);
+}
+.dma-phase-content-inner {
+    padding: 24px 28px 32px;
+}
+.dma-pchdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #f1f5f9;
+}
+.dma-pc-phase-name {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    letter-spacing: -0.01em;
+}
+.dma-pc-tribunal {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+.dma-pc-dossier {
+    font-size: 0.7rem;
+    margin-top: 8px;
+    background: #f8fafc;
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 40px;
+}
+
+/* ----- ONGLETS MODERNES ----- */
+.dma-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 24px;
+}
+.dma-tabs button {
+    background: transparent;
+    border: none;
+    padding: 10px 18px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+.dma-tabs button svg {
+    stroke-width: 1.8;
+}
+.dma-tabs button:hover {
+    background: #f1f5f9;
+    color: var(--accent-blue);
+}
+.dma-tab--active {
+    background: #eef2ff !important;
+    color: var(--accent-blue) !important;
+    box-shadow: inset 0 -1px 0 var(--accent-cyan);
+}
+.dma-tab-badge {
+    background: #e2e8f0;
+    color: #1e293b;
+    border-radius: 30px;
+    padding: 2px 8px;
+    font-size: 0.6rem;
+    font-weight: 700;
+}
+.dma-tab-badge-blue { background: #dbeafe; color: #1e40af; }
+.dma-tab-badge-red { background: #fee2e2; color: #b91c1c; }
+.dma-tab-badge-orange { background: #ffedd5; color: #c2410c; }
+
+/* ----- PANE CONTENU ----- */
+.dma-pane {
+    animation: fadeSlideIn 0.3s ease;
+}
+@keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.dma-placeholder {
+    background: #fefce8;
+    border: 1px dashed #cbd5e1;
+    border-radius: 24px;
+    padding: 48px 24px;
+    text-align: center;
+    color: #475569;
+}
+.dma-placeholder svg {
+    stroke: #94a3b8;
+    margin-bottom: 12px;
+}
+.dma-placeholder p {
+    font-weight: 600;
+    margin: 8px 0 4px;
+}
+
+/* ========== BADGES ET STATUTS ========== */
+.dma-status-badge .dma-bdot {
+    width: 8px;
+    height: 8px;
+}
+.dma-urgent-badge svg {
+    stroke: var(--accent-red);
+}
+.dma-btn-ghost svg {
+    stroke: currentColor;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 1100px) {
+    .dma-phases-sidebar { flex: 0 0 280px; }
+}
+@media (max-width: 900px) {
+    .dma-wrap { padding: 16px; }
+    .dma-phases-sidebar { flex: 0 0 260px; }
+    .dma-phase-content-inner { padding: 18px; }
+}
+@media (max-width: 700px) {
+    .dma-body { flex-direction: column; }
+    .dma-phases-sidebar { flex: auto; }
+    .dma-header-meta { gap: 12px; flex-direction: column; align-items: flex-start; }
+    .dma-meta-sep { display: none; }
+    .dma-tabs button { padding: 6px 12px; font-size: 0.7rem; }
+}
+/* ===== PHASE STEpper (statut) ===== */
+.dma-phase-stepper-wrapper {
+    margin: 20px 0 24px 0;
+    background: #f8fafc;
+    border-radius: 60px;
+    padding: 12px 20px;
+    border: 1px solid var(--border-light);
+}
+
+.dma-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.dma-step-wrap {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    position: relative;
+}
+
+.dma-step {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+.dma-step--done {
+    background: #10b981;
+    border-color: #10b981;
+}
+.dma-step--done svg {
+    stroke: white;
+}
+
+.dma-step--current {
+    border-color: var(--accent-blue);
+    background: var(--accent-blue);
+    box-shadow: 0 0 0 4px rgba(1, 118, 211, 0.2);
+}
+.dma-step--current .dma-step-dot {
+    background: white;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.dma-step--pending {
+    background: white;
+    border-color: #cbd5e1;
+}
+.dma-step-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #cbd5e1;
+    border-radius: 50%;
+}
+
+.dma-step-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 8px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.dma-step-wrap:first-child .dma-step-label {
+    margin-left: 0;
+}
+
+.dma-step-line {
+    flex: 1;
+    height: 2px;
+    background: #e2e8f0;
+    margin: 0 12px;
+    min-width: 20px;
+}
+
+.dma-step-line--done {
+    background: #10b981;
+}
+
+/* Responsive : sur petits écrans, les labels passent en dessous */
+@media (max-width: 700px) {
+    .dma-stepper {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+    .dma-step-wrap {
+        width: 100%;
+    }
+    .dma-step-line {
+        display: none;
+    }
+    .dma-step-label {
+        white-space: normal;
+        font-size: 0.7rem;
+    }
+}
+.dma-pchdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;  /* au lieu de flex-start */
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.dma-stepper--compact {
+    flex: 0 0 auto;
+    max-width: 500px;
+    margin: 0;  /* plus de margin-top/bottom */
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+/* ===== PERSONNES CONCERNÉES - DESIGN AMÉLIORÉ ===== */
+.dma-personnes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.dma-personne-card {
+    display: flex;
+    align-items: stretch;
+    background: var(--card-white);
+    border-radius: 16px;
+    border: 1px solid var(--border-light);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: var(--transition-fast);
+}
+
+.dma-personne-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+/* Bande latérale colorée selon le type */
+.dma-personne-type-band {
+    width: 6px;
+    flex-shrink: 0;
+}
+
+.dma-personne-type-band--victime {
+    background: #ef4444;
+}
+
+.dma-personne-type-band--assure {
+    background: #22c55e;
+}
+
+.dma-personne-type-band--tiers {
+    background: #f59e0b;
+}
+
+.dma-personne-type-band--partie-civile {
+    background: #8b5cf6;
+}
+
+.dma-personne-main {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    flex: 1;
+}
+
+.dma-personne-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: white;
+    letter-spacing: 0.05em;
+}
+
+.dma-personne-avatar--victime {
+    background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+}
+
+.dma-personne-avatar--assure {
+    background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+}
+
+.dma-personne-avatar--tiers {
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+}
+
+.dma-personne-avatar--partie-civile {
+    background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
+}
+
+.dma-personne-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dma-personne-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.dma-personne-type-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 12px;
+    border-radius: 20px;
+    color: white;
+}
+
+.dma-personne-type-badge--victime {
+    background: #ef4444;
+}
+
+.dma-personne-type-badge--assure {
+    background: #22c55e;
+}
+
+.dma-personne-type-badge--tiers {
+    background: #f59e0b;
+}
+
+.dma-personne-type-badge--partie-civile {
+    background: #8b5cf6;
+}
+
+.dma-personne-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    letter-spacing: -0.01em;
+}
+
+.dma-personne-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px 24px;
+}
+
+.dma-personne-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.dma-personne-detail-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #94a3b8;
+}
+
+.dma-personne-detail-value {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-dark);
+}
+
+.dma-personne-detail-value--highlight {
+    font-weight: 600;
+    color: var(--accent-blue);
+}
+
+.dma-personne-etat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+.dma-personne-etat--blesse {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.dma-personne-etat--decede {
+    background: #1e293b;
+    color: white;
+}
+
+.dma-personne-etat--non-blesse {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.dma-personne-etat--indemne {
+    background: #e0f2fe;
+    color: #0284c7;
+}
+
+/* Compteur en haut */
+.dma-personnes-summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding: 16px 20px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid var(--border-light);
+}
+
+.dma-personnes-summary-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.dma-personnes-summary-text {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.dma-personnes-summary-count {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--accent-blue);
+}

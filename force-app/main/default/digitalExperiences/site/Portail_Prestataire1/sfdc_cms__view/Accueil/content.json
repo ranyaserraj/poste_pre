@@ -1,0 +1,58 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "Accueil",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "id" : "e29c5401-05db-4c3e-95eb-20ddbe21726c",
+        "name" : "header",
+        "title" : "header",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : { },
+          "definition" : "c:prestataireHome",
+          "id" : "b8d3c980-2f13-4333-8e38-e61436be6776",
+          "type" : "component"
+        } ],
+        "id" : "85e3de6b-d8f7-4f09-97e8-9265c8a04bd5",
+        "name" : "content",
+        "title" : "content",
+        "type" : "region"
+      }, {
+        "id" : "d557bb57-9ace-44b7-a60a-ee551d0d0f70",
+        "name" : "sidebar",
+        "title" : "sidebar",
+        "type" : "region"
+      }, {
+        "id" : "45f4c5c0-c6e2-49fe-bf5d-106e7ab4a7b1",
+        "name" : "footer",
+        "title" : "footer",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "pageTitle" : "Accueil",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "6b4b6381-110e-4159-8800-8f62fe8afe06",
+          "type" : "component"
+        } ],
+        "id" : "5b064727-8364-447e-8017-5b1fafaf0fd8",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsTwoCol48Layout",
+      "id" : "eb254839-8a44-46f7-85c2-e1b3932fc91e",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "custom-accueil"
+  },
+  "urlName" : "accueil"
+}

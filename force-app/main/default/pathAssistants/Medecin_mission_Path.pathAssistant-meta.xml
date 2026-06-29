@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>Mission__c</entityName>
+    <fieldName>Statut__c</fieldName>
+    <masterLabel>Médecin mission Path</masterLabel>
+    <pathAssistantSteps>
+        <fieldNames>Statut__c</fieldNames>
+        <picklistValueName>Initiée</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Statut__c</fieldNames>
+        <picklistValueName>Prise en charge</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Statut__c</fieldNames>
+        <picklistValueName>Rejetée</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Statut__c</fieldNames>
+        <picklistValueName>En cours de traitement</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Statut__c</fieldNames>
+        <picklistValueName>Rapport envoyé</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Statut__c</fieldNames>
+        <picklistValueName>Cloturee</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>Medecin</recordTypeName>
+</PathAssistant>

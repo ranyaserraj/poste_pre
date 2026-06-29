@@ -1,0 +1,173 @@
+<template>
+
+    <!-- ══ HEADER ══ -->
+    <div class="du-header">
+        <div class="du-eyebrow">Gestion documentaire</div>
+        <div class="du-title">Documents de la mission</div>
+    </div>
+
+    <!-- ══ SÉLECTEUR TYPOLOGIE ══ -->
+    <div class="selector-wrap">
+        <label class="selector-lbl">Choisir une typologie</label>
+        <div class="select-shell">
+            <select class="du-select" onchange={handleTypoSelect}>
+                <option value="">— Aucune Typologie Choisie —</option>
+                <template for:each={typologies} for:item="t">
+                    <option key={t.Id} value={t.Id}>{t.Nom_Document__c}</option>
+                </template>
+            </select>
+            <lightning-icon icon-name="utility:chevrondown" size="x-small" class="select-chevron"></lightning-icon>
+        </div>
+    </div>
+
+    <!-- ══ PANNEAU UNIQUE ══ -->
+    <template if:true={hasSelection}>
+        <div class="upload-panel">
+
+            <div class="panel-header">
+                <div class="panel-typo-name">{selectedTypo.Nom_Document__c}</div>
+                <template if:true={selectedTypo.Obligatoire__c}>
+                    <span class="oblig-badge">Obligatoire</span>
+                </template>
+            </div>
+
+            <!-- Zone drag & drop -->
+            <div class={dropClass}
+                 ondragover={handleDragOver}
+                 ondragleave={handleDragLeave}
+                 ondrop={handleDrop}
+                 onclick={handleZoneClick}>
+                <div class="drop-icon-wrap">
+                    <lightning-icon icon-name="utility:upload" size="medium" class="drop-icon"></lightning-icon>
+                </div>
+                <div class="drop-title">Glissez vos fichiers ici</div>
+                <div class="drop-sub">ou</div>
+                <span class="drop-browse-label">Parcourir</span>
+                <div class="drop-hint">10 fichiers maximum · {selectedTypo.Type_Fichier__c}</div>
+                <input type="file"
+                       class="file-input"
+                       accept={selectedTypo.acceptTypes}
+                       multiple
+                       onchange={handleFileChange}/>
+            </div>
+
+            <!-- Liste fichiers -->
+            <template if:true={hasPendingFiles}>
+                <div class="pending-list">
+                    <template for:each={pendingFiles} for:item="pf">
+                        <div key={pf.uid} class="pending-row">
+                            <div class={pf.iconClass}>
+                                <lightning-icon icon-name={pf.iconName} size="x-small"></lightning-icon>
+                            </div>
+                            <div class="pending-info">
+                                <span class="pending-name">{pf.name}</span>
+                            </div>
+                            <div class="pending-right">
+                                <template if:true={pf.isUploading}>
+                                    <div class="mini-track">
+                                        <div class="mini-fill" style={pf.barStyle}></div>
+                                    </div>
+                                    <span class="pending-pct">{pf.pct}%</span>
+                                </template>
+                                <template if:true={pf.isDone}>
+                                    <lightning-icon icon-name="utility:check" size="x-small" class="icon-ok"></lightning-icon>
+                                    <span class="status-done">Transmis</span>
+                                </template>
+                                <template if:true={pf.isError}>
+                                    <lightning-icon icon-name="utility:error" size="x-small" class="icon-err"></lightning-icon>
+                                    <span class="status-err">Erreur</span>
+                                </template>
+                                <template if:true={pf.isWaiting}>
+                                    <span class="status-wait">En attente</span>
+                                </template>
+                            </div>
+                            <template if:true={pf.canRemove}>
+                                <button class="btn-remove" data-uid={pf.uid} onclick={handleRemoveFile}>
+                                    <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                                </button>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="panel-actions">
+                    <template if:true={hasError}>
+                        <span class="panel-err-msg">⚠ {errorMsg}</span>
+                    </template>
+                    <button class="btn-send" onclick={handleSendAll} disabled={isSending}>
+                        <lightning-icon icon-name="utility:upload" size="x-small" class="btn-icon"></lightning-icon>
+                        <template if:true={isSending}>Envoi en cours…</template>
+                        <template if:false={isSending}>Envoyer {pendingWaitingCount} fichier(s)</template>
+                    </button>
+                </div>
+            </template>
+
+            <template if:true={limitReached}>
+                <div class="limit-notice">
+                    <lightning-icon icon-name="utility:info" size="x-small"></lightning-icon>
+                    Maximum 10 fichiers atteint.
+                </div>
+            </template>
+
+        </div>
+    </template>
+
+    <!-- ══ GALERIE ══ -->
+    <template if:true={hasTransmis}>
+        <div class="gallery-section">
+            <div class="gallery-hd">
+                <span>Fichiers transmis</span>
+                <span class="gallery-count">{transmisFiles.length}</span>
+            </div>
+            <div class="gallery-grid">
+                <template for:each={transmisFiles} for:item="doc">
+                    <div key={doc.Id} class="gallery-card">
+                        <div class={doc.gIconClass}>
+                            <lightning-icon icon-name={doc.iconName} size="small"></lightning-icon>
+                        </div>
+                        <div class="gallery-name" title={doc.Nom_Fichier__c}>{doc.Nom_Fichier__c}</div>
+                        <div class="gallery-typo">{doc.typoLabel}</div>
+                        <div class="gallery-date">{doc.dateFmt}</div>
+                        <template if:true={doc.canView}>
+                            <button class="btn-view"
+                                    data-alfresco={doc.ID_Alfresco__c}
+                                    data-name={doc.Nom_Fichier__c}
+                                    onclick={handleView}>
+                                <lightning-icon icon-name="utility:preview" size="x-small" class="btn-icon"></lightning-icon>
+                                Voir
+                            </button>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </template>
+
+    <!-- ══ MODAL ══ -->
+    <template if:true={showModal}>
+        <div class="modal-overlay" onclick={closeModal}>
+            <div class="modal-box" onclick={stopProp}>
+                <div class="modal-hd">
+                    <span class="modal-title">{modalTitle}</span>
+                    <button class="modal-close" onclick={closeModal}>
+                        <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <template if:true={modalIsLoading}>
+                        <div class="modal-loading">Chargement…</div>
+                    </template>
+                    <template if:false={modalIsLoading}>
+                        <template if:true={modalIsPdf}>
+                            <iframe src={modalUrl} title={modalTitle}></iframe>
+                        </template>
+                        <template if:false={modalIsPdf}>
+                            <img src={modalUrl} alt={modalTitle}/>
+                        </template>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </template>
+
+</template>

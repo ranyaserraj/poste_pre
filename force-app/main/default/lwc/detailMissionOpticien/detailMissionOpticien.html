@@ -1,0 +1,140 @@
+<template>
+    <c-prestataire-shell>
+    <div class="dm-page">
+
+        <div class="dm-back">
+            <button class="dm-back-btn" onclick={handleRetour}>
+                ← Retour aux missions
+            </button>
+        </div>
+
+        <template if:true={isLoading}>
+            <div class="dm-loading">
+                <lightning-spinner alternative-text="Chargement..." size="medium"></lightning-spinner>
+                <p class="dm-loading-text">Chargement de la mission...</p>
+            </div>
+        </template>
+
+        <template if:true={hasError}>
+            <div class="dm-error-box">
+                <lightning-icon icon-name="utility:error" size="small" class="dm-error-icon"></lightning-icon>
+                <p>{error}</p>
+            </div>
+        </template>
+
+        <template if:true={isReady}>
+            <div class="dm-card">
+
+                <div class="dm-header">
+                    <div class="dm-header-left">
+                        <h1 class="dm-mission-name">Mission {missionData.missionName}</h1>
+                        <p class="dm-mission-sub">
+                            {missionData.missionNature} — {missionData.missionBranche}
+                        </p>
+                    </div>
+                    <div class="dm-header-right">
+                        <span class="dm-badge-statut">{missionData.missionStatut}</span>
+                        <span class="dm-badge-type">Opticien</span>
+                    </div>
+                </div>
+
+                <div class="dm-stepper">
+                    <template for:each={stepperSteps} for:item="step">
+                        <div key={step.value} class={step.cls}>
+                            <div class="dm-step-dot"></div>
+                            <span class="dm-step-label">{step.label}</span>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="dm-summary">
+                    <div class="dm-summary-item">
+                        <span class="dm-summary-label">PRESTATAIRE</span>
+                        <span class="dm-summary-value">{missionData.prestataireName}</span>
+                    </div>
+                    <div class="dm-summary-item">
+                        <span class="dm-summary-label">TYPE</span>
+                        <span class="dm-summary-value">Opticien</span>
+                    </div>
+                    <div class="dm-summary-item">
+                        <span class="dm-summary-label">BRANCHE</span>
+                        <span class="dm-summary-value">{missionData.missionBranche}</span>
+                    </div>
+                    <div class="dm-summary-item">
+                        <span class="dm-summary-label">NATURE</span>
+                        <span class="dm-summary-value">{missionData.missionNature}</span>
+                    </div>
+                </div>
+
+                <nav class="dm-tabs">
+                    <template for:each={tabsNav} for:item="t">
+                        <button key={t.id} class={t.cls} data-id={t.id} onclick={handleTabClick}>
+                            <lightning-icon icon-name={t.icon} size="xx-small"
+                                           class="dm-tab-icon"></lightning-icon>
+                            {t.label}
+                        </button>
+                    </template>
+                </nav>
+
+                <div class="dm-tab-content">
+
+                    <!-- Infos -->
+                    <template if:true={isInfos}>
+                        <div class="dm-fields-grid">
+                            <div class="dm-fields-col">
+                                <div class="dm-col-title">DÉTAILS DE LA MISSION</div>
+                                <template for:each={leftFields} for:item="f">
+                                    <div key={f.apiName} class="dm-field-row">
+                                        <span class="dm-field-label">{f.label}</span>
+                                        <span class="dm-field-value">{f.value}</span>
+                                    </div>
+                                </template>
+                            </div>
+                            <div class="dm-fields-col">
+                                <div class="dm-col-title">INFORMATIONS SPÉCIFIQUES</div>
+                                <template for:each={rightFields} for:item="f">
+                                    <div key={f.apiName} class="dm-field-row">
+                                        <span class="dm-field-label">{f.label}</span>
+                                        <span class="dm-field-value">{f.value}</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Acte d'Opticien -->
+                    <template if:true={isActe}>
+                        <c-acte-opticien mission-id={missionId}></c-acte-opticien>
+                    </template>
+
+                    <!-- Documents -->
+                    <template if:true={isDocs}>
+                        <c-document-uploader record-id={missionId}></c-document-uploader>
+                    </template>
+
+                    <!-- Messagerie -->
+                    <template if:true={isMsg}>
+                        <div class="dm-placeholder">
+                            <lightning-icon icon-name="utility:chat" size="large"
+                                           class="dm-placeholder-icon"></lightning-icon>
+                            <p>Messagerie de la mission</p>
+                        </div>
+                    </template>
+
+                    <!-- Honoraires -->
+                    <template if:true={isHon}>
+                        <c-honoraire-form mission-id={missionId}></c-honoraire-form>
+                    </template>
+
+                    <!-- Historique -->
+                    <template if:true={isHist}>
+                        <c-historique-phase mission-id={missionId}></c-historique-phase>
+                    </template>
+
+                </div>
+            </div>
+        </template>
+
+    </div>
+    </c-prestataire-shell>
+</template>

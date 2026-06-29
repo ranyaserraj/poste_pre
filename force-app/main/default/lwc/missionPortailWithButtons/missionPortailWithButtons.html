@@ -1,4 +1,5 @@
 <template>
+  <c-prestataire-shell>
   <c-mission-portail detail-variant="medecin" medecin-detail-url-slug="missionmedecin">
     <div slot="newMissionButtons">
       <!--
@@ -12,15 +13,16 @@
 
       <!-- Avocat (a injecter par l equipe Avocat) -->
       <!-- <c-mission-create-avocat-modal></c-mission-create-avocat-modal> -->
-
+     <c-creer-mission></c-creer-mission>
       <!-- Expert (a injecter par l equipe Expert) -->
       <!-- <c-mission-create-expert-modal></c-mission-create-expert-modal> -->
 
       <!-- Opticien (a injecter par l equipe Opticien) -->
-      <!-- <c-mission-create-opticien-modal></c-mission-create-opticien-modal> -->
+      <c-mission-opticien-portal></c-mission-opticien-portal>
 
       <!-- Clinique (a injecter par l equipe Clinique) -->
-      <!-- <c-mission-create-clinique-modal></c-mission-create-clinique-modal> -->
+      <c-nouvelle-mission-modal></c-nouvelle-mission-modal>
     </div>
   </c-mission-portail>
+  </c-prestataire-shell>
 </template>

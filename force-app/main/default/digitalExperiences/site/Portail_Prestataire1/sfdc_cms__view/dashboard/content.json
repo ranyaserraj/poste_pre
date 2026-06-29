@@ -1,0 +1,53 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "dashboard",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "id" : "0627c08d-04e3-480c-b131-c9fac69421a6",
+        "name" : "header",
+        "title" : "header",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : { },
+          "definition" : "c:dashbord_medecin",
+          "id" : "57d18327-fd33-4f58-8650-8e7ab8504e9c",
+          "type" : "component"
+        } ],
+        "id" : "27ef17ce-89cb-4787-a50c-f5064ac21fc0",
+        "name" : "content",
+        "title" : "content",
+        "type" : "region"
+      }, {
+        "id" : "69f82295-59fd-4cb6-aaa7-fc5fe7876b63",
+        "name" : "footer",
+        "title" : "footer",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "pageTitle" : "dashboard",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "6781fce8-37bb-4464-9821-9cdf8432eb87",
+          "type" : "component"
+        } ],
+        "id" : "40249eae-d012-474b-b203-f4f282847cf3",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsOneColLayout",
+      "id" : "99ffd0c0-71e5-45ce-9a70-e8ffaec6f414",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "custom-dashboard"
+  },
+  "urlName" : "dashboard"
+}

@@ -6,13 +6,13 @@ const DEFAULT_DISABLED_MESSAGE =
 
 function normalizeId(val) {
   if (val == null || val === '') return '';
-  const s = String(val).trim();
+  const raw = Array.isArray(val) ? val[0] : val;
+  const s = String(raw).trim();
   return /^[a-zA-Z0-9]{15,18}$/.test(s) ? s : '';
 }
 
 export default class MissionMessagerie extends LightningElement {
   @api recordId;
-  /** Id Mission__c explicite (prioritaire sur recordId si les deux sont fournis). */
   @api missionId;
 
   _parentOverridesEnabled = false;

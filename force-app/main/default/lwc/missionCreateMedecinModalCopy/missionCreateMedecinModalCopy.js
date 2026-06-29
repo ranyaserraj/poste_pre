@@ -1,5 +1,5 @@
 import { LightningElement, track } from 'lwc';
-import { createRecord, getRecord, getFieldValue } from 'lightning/uiRecordApi';
+import { createRecord, updateRecord, getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import userId from '@salesforce/user/Id';
 import { wire } from 'lwc';
@@ -11,8 +11,92 @@ import ACCOUNT_OBJECT from '@salesforce/schema/Account';
 import ACCOUNT_BRANCHES from '@salesforce/schema/Account.Branches__c';
 import ACCOUNT_RECORD_TYPE_ID from '@salesforce/schema/Account.RecordTypeId';
 import getGateInfo from '@salesforce/apex/MissionCreateMedecinGateControllerCopy.getGateInfo';
+import basePath from '@salesforce/community/basePath';
+import { navigateToExperienceMissionDetail } from 'c/missionUrlUtils';
 
 const MISSION_OBJECT = 'Mission__c';
+
+const MISSION_CREATE_CORE_KEYS = new Set([
+  'Name',
+  'RecordTypeId',
+  'Prestataire__c',
+  'Branche__c',
+  'Type_Prestataire__c',
+  'Nature_Mission__c',
+  'Type_de_mission__c',
+  'Type_de_prestation__c',
+  'Statut__c',
+]);
+
+function ldsFieldErrors(err) {
+  const out = [];
+  const body = err?.body;
+  if (Array.isArray(body)) {
+    body.forEach((item) => {
+      if (item?.message) out.push(item.message);
+    });
+  }
+  if (body?.output?.fieldErrors) {
+    Object.keys(body.output.fieldErrors).forEach((field) => {
+      const list = body.output.fieldErrors[field];
+      if (Array.isArray(list)) {
+        list.forEach((fe) => out.push(`${field}: ${fe?.message || fe}`));
+      }
+    });
+  }
+  if (body?.message) out.push(body.message);
+  if (err?.message) out.push(err.message);
+  return out.filter(Boolean);
+}
+
+/** Création complète, sinon noyau + updateRecord (évite l’ancien minimalFields tronqué). */
+async function persistMissionFields(fields) {
+  try {
+    const record = await createRecord({ apiName: MISSION_OBJECT, fields });
+    return { record, usedFallback: false, warning: null };
+  } catch (createErr) {
+    const core = {};
+    const extended = {};
+    Object.keys(fields || {}).forEach((key) => {
+      const val = fields[key];
+      if (val === undefined || val === null) return;
+      if (MISSION_CREATE_CORE_KEYS.has(key)) core[key] = val;
+      else extended[key] = val;
+    });
+    const record = await createRecord({ apiName: MISSION_OBJECT, fields: core });
+    if (Object.keys(extended).length === 0) {
+      const details = ldsFieldErrors(createErr).join(' — ');
+      return {
+        record,
+        usedFallback: true,
+        warning:
+          details ||
+          'Mission créée avec des champs réduits (droits ou validation).',
+      };
+    }
+    try {
+      await updateRecord({ fields: { ...extended, Id: record.id } });
+      const details = ldsFieldErrors(createErr).join(' — ');
+      return {
+        record,
+        usedFallback: true,
+        warning:
+          (details ? `${details} — ` : '') +
+          'Mission enregistrée en deux étapes ; vérifiez la fiche.',
+      };
+    } catch (updateErr) {
+      const msg = [
+        ...ldsFieldErrors(createErr),
+        ...ldsFieldErrors(updateErr),
+      ].join(' — ');
+      const err = new Error(
+        `Mission créée (réf. ${record.id}) mais informations incomplètes. ${msg}`
+      );
+      err.recordId = record.id;
+      throw err;
+    }
+  }
+}
 
 function stripDiacritics(s) {
   return String(s || '')
@@ -702,6 +786,7 @@ export default class MissionCreateMedecinModalCopy extends LightningElement {
     this.numeroSinistre = '';
     this.referenceDossier = '';
     this.persons = [];
+    this.sinistreNonOuvert = false;
     this.clearErrors(['branche']);
     this.currentStep = 1;
   }
@@ -720,6 +805,7 @@ export default class MissionCreateMedecinModalCopy extends LightningElement {
     this.numeroSinistre = '';
     this.referenceDossier = '';
     this.persons = [];
+    this.sinistreNonOuvert = false;
   }
   handleNumeroPoliceChange(e) {
     this.numeroPolice = e.detail.value;
@@ -989,13 +1075,14 @@ export default class MissionCreateMedecinModalCopy extends LightningElement {
         Nature_Mission__c: this.nature,
         Type_de_mission__c: 'Auto-missionnement',
         Type_de_prestation__c: 'Prémission',
+        Statut__c: 'Initiée',
       };
 
       if (this.prestataireAccountId) {
         fields.Prestataire__c = this.prestataireAccountId;
       }
 
-      fields.Sinistre_non_ouvert__c = this.sinistreNonOuvert;
+      fields.Sinistre_non_ouvert__c = this.isATControle && this.sinistreNonOuvert;
 
       if (this.numeroPolice?.trim()) {
         fields.Numero_police__c = this.numeroPolice.trim();
@@ -1021,43 +1108,22 @@ export default class MissionCreateMedecinModalCopy extends LightningElement {
       const personnes = this.buildPersonnesImpliqueesValue();
       if (personnes) fields.Personnes_impliquees__c = personnes;
 
-      let created;
-      try {
-        created = await createRecord({ apiName: MISSION_OBJECT, fields });
-      } catch (e1) {
-        const minimalFields = { Name: name };
-        if (this.missionRecordTypeId) minimalFields.RecordTypeId = this.missionRecordTypeId;
-        if (this.prestataireAccountId) {
-          minimalFields.Prestataire__c = this.prestataireAccountId;
-        }
-        minimalFields.Branche__c = this.branche;
-        minimalFields.Type_Prestataire__c = 'Medecin';
-        minimalFields.Nature_Mission__c = this.nature;
-        minimalFields.Type_de_mission__c = 'Auto-missionnement';
-        minimalFields.Type_de_prestation__c = 'Prémission';
-        minimalFields.Sinistre_non_ouvert__c = this.sinistreNonOuvert;
-        if (this.numeroPolice?.trim()) {
-          minimalFields.Numero_police__c = this.numeroPolice.trim();
-        }
-        if (this.dateNomination) minimalFields.Date_nomination__c = this.dateNomination;
-        if (personnes) minimalFields.Personnes_impliquees__c = personnes;
-        const hd2 = normalizeTimeForCreate(this.heureDebut);
-        const hf2 = normalizeTimeForCreate(this.heureFin);
-        if (hd2) minimalFields.Heure_debut_passage__c = hd2;
-        if (hf2) minimalFields.Heure_fin_passage__c = hf2;
-        created = await createRecord({ apiName: MISSION_OBJECT, fields: minimalFields });
-      }
+      const { record: created, usedFallback, warning } = await persistMissionFields(fields);
 
       this.dispatchEvent(
         new ShowToastEvent({
           title: 'Mission créée',
-          message: 'Mission créée',
-          variant: 'success',
+          message: usedFallback && warning ? warning : 'Mission créée avec toutes les informations.',
+          variant: usedFallback ? 'warning' : 'success',
         })
       );
 
       this.isOpen = false;
-      void created;
+
+      const missionId = created?.id;
+      if (missionId && navigateToExperienceMissionDetail(missionId, 'missionmedecin', basePath)) {
+        return;
+      }
     } catch (e) {
       const msgs = normalizeLdsErrors(e);
       this.errorMessage =

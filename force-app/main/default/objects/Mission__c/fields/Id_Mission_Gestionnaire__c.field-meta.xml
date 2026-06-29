@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Id_Mission_Gestionnaire__c</fullName>
+    <description>numeroMission côté gestionnaire pour GET/POST /missions/{numeroMission}/messages. Renseigné à la sync self-missionning.</description>
+    <externalId>false</externalId>
+    <label>Id mission gestionnaire (messagerie)</label>
+    <length>255</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,374 @@
+<template>
+    <c-prestataire-shell>
+        <div class="dma-main-content">
+            <div class="dma-wrap">
+
+                <template if:true={isLoading}>
+                    <div class="dma-loading">
+                        <div class="dma-spinner">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <p>Chargement de la mission...</p>
+                    </div>
+                </template>
+
+                <template if:true={hasError}>
+                    <div class="dma-error">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <p>Impossible de charger la mission.</p>
+                    </div>
+                </template>
+
+                <template if:true={isReady}>
+
+                    <div class="dma-header">
+                        <div class="dma-header-top">
+                            <div class="dma-header-left">
+                                <div class="dma-mission-num-row">
+                                    <span class="dma-mission-num">{mission.Numero_mission__c}</span>
+                                    <span class="dma-status-badge">
+                                        <span class="dma-bdot" style={bdotStyle}></span>
+                                        {statutLabel}
+                                    </span>
+                                    <span class="dma-branche-badge">{mission.Branche__c}</span>
+                                    <template if:true={hasInstructionUrgente}>
+                                        <span class="dma-urgent-badge">
+                                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                            Instruction urgente
+                                        </span>
+                                    </template>
+                                </div>
+                                <div class="dma-mission-nature">{mission.Nature_Mission__c}</div>
+                            </div>
+                            <div class="dma-header-actions">
+                                <button class="dma-btn dma-btn-ghost" onclick={handleRetour}>
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+                                    Retour
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="dma-header-meta">
+                            <div class="dma-meta-field">
+                                <span class="dma-meta-lbl">Prestataire</span>
+                                <span class="dma-meta-val">{mission.Prestataire__r.Name}</span>
+                            </div>
+                            <div class="dma-meta-sep"></div>
+                            <div class="dma-meta-field">
+                                <span class="dma-meta-lbl">Type</span>
+                                <span class="dma-meta-val">{mission.Type_Prestataire__c}</span>
+                            </div>
+                            <div class="dma-meta-sep"></div>
+                            <div class="dma-meta-field">
+                                <span class="dma-meta-lbl">Branche</span>
+                                <span class="dma-meta-val">{mission.Branche__c}</span>
+                            </div>
+                            <div class="dma-meta-sep"></div>
+                            <div class="dma-meta-field">
+                                <span class="dma-meta-lbl">Date nomination</span>
+                                <span class="dma-meta-val">{dateNominationFmt}</span>
+                            </div>
+                            <div class="dma-meta-sep"></div>
+                            <div class="dma-meta-field">
+                                <span class="dma-meta-lbl">NÂ° Police</span>
+                                <span class="dma-meta-val dma-mono">{mission.Numero_police__c}</span>
+                            </div>
+                            <div class="dma-meta-sep"></div>
+                            <div class="dma-meta-field">
+                                <span class="dma-meta-lbl">Phases</span>
+                                <span class="dma-meta-val">{phasesCount}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dma-body">
+
+                        <div class="dma-phases-sidebar">
+                            <div class="dma-phases-hdr">
+                                <span class="dma-phases-title">Phases de la mission</span>
+                                <span class="dma-phases-hint">CrÃ©ez une phase pour dÃ©marrer</span>
+                            </div>
+
+                            <div class="dma-phases-list">
+                                <template for:each={phasesEnfants} for:item="ph">
+                                    <div key={ph.Id} class={ph.phaseClass} data-id={ph.Id} onclick={handleSelectPhase}>
+                                        <div class={ph.dotClass}></div>
+                                        <template if:false={ph.isLast}>
+                                            <div class="dma-vline"></div>
+                                        </template>
+                                        <div class="dma-phase-info">
+                                            <span class="dma-phase-name">{ph.phaseLabel}</span>
+                                            <span class="dma-phase-meta">{ph.metaSubtitle}</span>
+                                            <template if:true={ph.numeroDossier}>
+                                                <span class="dma-phase-dossier">
+                                                    NÂ° dossier : <span class="dma-mono">{ph.numeroDossier}</span>
+                                                </span>
+                                            </template>
+                                            <span class={ph.statusClass}>{ph.statutLabel}</span>
+                                        </div>
+                                    </div>
+                                </template>
+
+                                <template if:false={hasPhases}>
+                                    <div class="dma-no-phases">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                        <p>Aucune phase crÃ©Ã©e</p>
+                                        <span>Cliquez sur "Ajouter une phase" pour crÃ©er P1</span>
+                                    </div>
+                                </template>
+                            </div>
+
+<template if:true={canAddPhase}>
+    <c-creer-phase-avocat
+        mission-id={missionId}
+        onphasecreated={handlePhaseCreated}>
+    </c-creer-phase-avocat>
+</template>
+                        </div>
+
+                        <div class="dma-phase-content">
+                            <div class="dma-phase-content-inner">
+
+<div class="dma-pchdr">
+    <div class="dma-pchdr-left">
+        <div>
+            <div class="dma-pc-phase-name">{activePhaseLabel}</div>
+            <div class="dma-pc-tribunal">{activePhaseMetaLine}</div>
+            <template if:true={activePhaseNumDossier}>
+                <div class="dma-pc-dossier">
+                    NÂ° dossier tribunal :
+                    <span class="dma-mono">{activePhaseNumDossier}</span>
+                </div>
+            </template>
+        </div>
+    </div>
+        <template if:true={activePhaseId}>
+        <div class="dma-pchdr-actions">
+            <c-creer-phase-avocat
+                phase-id={activePhaseId}
+                phase-data={activePhase}
+                onphaseupdated={handlePhaseUpdated}>
+            </c-creer-phase-avocat>
+        </div>
+    </template>
+    <template if:true={activePhaseId}>
+        <div class="dma-stepper">
+            <template for:each={phaseStatusSteps} for:item="step">
+                <div key={step.key} class="dma-step-wrap">
+                    <div class={step.stepClass}>
+                        <template if:true={step.isDone}>
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        </template>
+                        <template if:false={step.isDone}>
+                            <span class="dma-step-dot"></span>
+                        </template>
+                    </div>
+                    <span class="dma-step-label">{step.label}</span>
+                    <template if:true={step.showLine}>
+                        <div class={step.lineClass}></div>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </template>
+
+</div>
+    
+
+                                <div class="dma-tabs">
+                                    <button class={tabDocumentsClass} onclick={handleTabDocuments}>
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                        Documents
+                                        <template if:true={docsCount}>
+                                            <span class="dma-tab-badge dma-tab-badge-blue">{docsCount}</span>
+                                        </template>
+                                    </button>
+                                    <button class={tabMessagerieClass} onclick={handleTabMessagerie}>
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                                        Messagerie
+                                        <template if:true={msgsCount}>
+                                            <span class="dma-tab-badge dma-tab-badge-blue">{msgsCount}</span>
+                                        </template>
+                                    </button>
+                                    <button class={tabInstructionsClass} onclick={handleTabInstructions}>
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                        Instructions
+                                        <template if:true={instrCount}>
+                                            <span class="dma-tab-badge dma-tab-badge-red">{instrCount}</span>
+                                        </template>
+                                    </button>
+                                    <button class={tabHonorairesClass} onclick={handleTabHonoraires}>
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                        Honoraires
+                                        <template if:true={honCount}>
+                                            <span class="dma-tab-badge dma-tab-badge-orange">{honCount}</span>
+                                        </template>
+                                    </button>
+                                   <button class={tabHistoriqueClass} onclick={handleTabHistorique}>
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    Historique phase
+</button>
+<button class={tabPersonnesClass} onclick={handleTabPersonnes}>
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </svg>
+    Personnes concernÃ©es
+    <template if:true={personnesCount}>
+        <span class="dma-tab-badge dma-tab-badge-blue">{personnesCount}</span>
+    </template>
+</button>
+                                                                </div>
+
+                                <template if:true={isTabDocuments}>
+                                    <div class="dma-pane">
+                                        <template if:true={activePhaseId}>
+                                            <c-document-uploader>
+                                                phase-id={activePhaseId}
+                                                mission-name={activePhaseLabel}>
+                                            </c-document-uploader>
+                                        </template>
+                                        <template if:false={activePhaseId}>
+                                            <div class="dma-placeholder">
+                                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg>
+                                                <p>SÃ©lectionnez une phase pour voir ses documents</p>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+                                
+                                <template if:true={isTabMessagerie}>
+                                    <div class="dma-pane">
+                                        <div class="dma-placeholder">
+                                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/></svg>
+                                            <p>Onglet Messagerie</p>
+                                            <span>Contenu Ã  intÃ©grer</span>
+                                        </div>
+                                    </div>
+                                </template>
+
+                                <template if:true={isTabInstructions}>
+                                    <div class="dma-pane">
+                                        <template if:true={activePhaseId}>
+                                            <c-instructions-gestionnaire
+                                                phase-id={activePhaseId}
+                                                mission-name={activePhaseLabel}>
+                                            </c-instructions-gestionnaire>
+                                        </template>
+                                        <template if:false={activePhaseId}>
+                                            <div class="dma-placeholder">
+                                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg>
+                                                <p>SÃ©lectionnez une phase pour voir ses instructions</p>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+
+                                <template if:true={isTabHonoraires}>
+                                    <div class="dma-pane">
+                                        <div class="dma-placeholder">
+                                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/></svg>
+                                            <p>Onglet Honoraires</p>
+                                            <span>Contenu Ã  intÃ©grer</span>
+                                        </div>
+                                    </div>
+                                </template>
+
+                                <template if:true={isTabHistorique}>
+                                    <div class="dma-pane">
+                                        <template if:true={activePhaseId}>
+                                            <c-historique-phase>
+                                                phase-id={activePhaseId}
+                                                mission-name={activePhaseLabel}>
+                                            </c-historique-phase>
+                                        </template>
+                                        <template if:false={activePhaseId}>
+                                            <div class="dma-placeholder">
+                                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg>
+                                                <p>SÃ©lectionnez une phase pour voir ses historiques</p>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+
+                           <template if:true={isTabPersonnes}>
+    <div class="dma-pane">
+        
+        <!-- RÃ©sumÃ© -->
+        <div class="dma-personnes-summary">
+            <div class="dma-personnes-summary-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                </svg>
+            </div>
+            <span class="dma-personnes-summary-text">
+                Personnes impliquÃ©es dans le sinistre
+            </span>
+            <span class="dma-personnes-summary-count">{personnesCount}</span>
+        </div>
+
+        <template if:true={hasPersonnes}>
+            <div class="dma-personnes-list">
+                <template for:each={personnes} for:item="pers">
+                    <div key={pers.initiales} class="dma-personne-card">
+                        
+                        <!-- Bande colorÃ©e selon type -->
+                        <div class={pers.typeBandClass}></div>
+                        
+                        <div class="dma-personne-main">
+                            <!-- Avatar avec initiales -->
+                            <div class={pers.avatarClass}>
+                                <span>{pers.initiales}</span>
+                            </div>
+                            
+                            <div class="dma-personne-body">
+                                <!-- Header : badge type + nom -->
+                                <div class="dma-personne-header">
+                                    <span class={pers.typeBadgeClass}>{pers.type}</span>
+                                    <span class="dma-personne-name">
+                                        {pers.civilite} {pers.prenom} {pers.nom}
+                                    </span>
+                                </div>
+                                
+                                <!-- DÃ©tails en grille -->
+                                <div class="dma-personne-details">
+                                    <div class="dma-personne-detail-item">
+                                        <span class="dma-personne-detail-label">Date de naissance</span>
+                                        <span class="dma-personne-detail-value">{pers.dateNaissance}</span>
+                                    </div>
+                                    <div class="dma-personne-detail-item">
+                                        <span class="dma-personne-detail-label">Ã‰tat de santÃ©</span>
+                                        <span class={pers.etatClass}>{pers.etatSante}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+
+        <template if:false={hasPersonnes}>
+            <div class="dma-placeholder">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                </svg>
+                <p>Aucune personne concernÃ©e</p>
+                <span>Les personnes seront ajoutÃ©es depuis la mission</span>
+            </div>
+        </template>
+    </div>
+</template>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </c-prestataire-shell>
+</template>

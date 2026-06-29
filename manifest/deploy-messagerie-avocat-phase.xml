@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>MissionPhaseMessageController</members>
+        <members>MissionPhaseMessageControllerTest</members>
+        <members>MissionPhaseMessagingUtil</members>
+        <members>MissionPhaseEchangeLocalService</members>
+        <members>MissionPhaseMessageReplayQueueable</members>
+        <members>MissionPhaseEchangeReplayTriggerHandler</members>
+        <members>MissionInboundPhaseMessageService</members>
+        <members>MissionInboundPhaseMessageApi</members>
+        <members>MissionInboundPhaseMessageApiTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>EchangePhaseMissionReplay</members>
+        <name>ApexTrigger</name>
+    </types>
+    <types>
+        <members>Mission__c.Phase_Id__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>missionMessageriePhase</members>
+        <members>echangeMissionPhase</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
+        <members>Portail_Avocat_Messagerie</members>
+        <name>PermissionSet</name>
+    </types>
+    <version>66.0</version>
+</Package>

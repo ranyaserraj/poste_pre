@@ -1,0 +1,173 @@
+<template>
+  <c-prestataire-shell>
+  <div class="dm-root">
+    <template if:true={isLoading}>
+      <div class="dm-loading" role="status" aria-live="polite">
+        <lightning-spinner alternative-text="Chargement" size="medium" variant="brand"></lightning-spinner>
+        <p class="dm-loading-txt">Chargement de la mission…</p>
+      </div>
+    </template>
+
+    <template if:false={isLoading}>
+      <template if:false={hasMissionId}>
+        <div class="dm-emptyState">
+          <div class="dm-emptyTitle">Détail mission Expert RD</div>
+          <div class="dm-emptyText">Aucune mission sélectionnée.</div>
+        </div>
+      </template>
+
+      <template if:true={error}>
+        <div class="dm-error">
+          <div class="dm-errorTitle">Impossible d'afficher la mission</div>
+          <div class="dm-errorBody">{error}</div>
+        </div>
+      </template>
+
+      <template if:false={error}>
+        <section class="dm-shell">
+
+          <template if:true={showBackButton}>
+            <div class="dm-topbar">
+              <button class="dm-back" type="button" onclick={handleBack}>← {backLabel}</button>
+            </div>
+          </template>
+
+          <header class="dm-head">
+            <div class="dm-titleRow">
+              <div class="dm-titleWrap">
+                <div class="dm-title">{missionTitle}</div>
+                <template if:true={subtitleText}>
+                  <div class="dm-sub">{subtitleText}</div>
+                </template>
+              </div>
+            </div>
+
+            <template if:true={showStatusPath}>
+              <nav class="dm-path-wrap" aria-label="Progression du statut">
+                <template if:true={missionStatutCancelled}>
+                  <p class="dm-path-banner" role="status">Cette mission est <strong>annulée</strong>.</p>
+                </template>
+                <div class="dm-stepper" role="list">
+                  <template for:each={statusPathSteps} for:item="st">
+                    <span key={st.key} class="dm-step-wrap" role="listitem" aria-current={st.ariaCur}>
+                      <span class={st.itemClass}>
+                        <span class="dm-step-dot" aria-hidden="true"></span>
+                        <span class="dm-step-lbl">{st.label}</span>
+                      </span>
+                      <template if:true={st.showChevron}>
+                        <span class="dm-step-chev" aria-hidden="true">›</span>
+                      </template>
+                    </span>
+                  </template>
+                </div>
+              </nav>
+            </template>
+
+            <dl class="dm-summary-strip">
+              <template for:each={summaryItems} for:item="row">
+                <div key={row.key} class={row.cellClass}>
+                  <dt class="dm-summary-lbl">{row.label}</dt>
+                  <dd class={row.valDdClass}>
+                    <template if:true={row.warn}>
+                      <span class="dm-warn">
+                        <lightning-icon
+                          icon-name="utility:warning"
+                          size="xx-small"
+                          alternative-text="Attention"
+                          class="dm-warn-icn">
+                        </lightning-icon>
+                        {row.value}
+                      </span>
+                    </template>
+                    <template if:false={row.warn}>
+                      {row.value}
+                    </template>
+                  </dd>
+                </div>
+              </template>
+            </dl>
+
+            <template if:true={joursRestantsText}>
+              <div class={delaiClass}>
+                {joursRestantsText}
+              </div>
+            </template>
+          </header>
+
+          <nav class="dm-tabs" aria-label="Sections mission">
+            <template for:each={tabsNav} for:item="t">
+              <button key={t.key} class={t.tabClass} type="button" data-id={t.id} onclick={handleTabClick}>
+                <lightning-icon
+                  icon-name={t.icon}
+                  size="x-small"
+                  alternative-text={t.label}
+                  class="dm-tab-icn">
+                </lightning-icon>
+                <span class="dm-tab-txt">{t.label}</span>
+                <template if:true={t.showBadge}>
+                  <span class="dm-tab-badge">{t.badgeCount}</span>
+                </template>
+              </button>
+            </template>
+          </nav>
+
+          <div class="dm-body">
+
+            <template if:true={showInfos}>
+              <template if:true={hasMissionId}>
+                 <c-mission-info-fields mission-id={documentUploaderRecordId}>
+                </c-mission-info-fields>
+              </template>
+            </template>
+
+            <template if:true={showDocs}>
+              <section class="dm-card dm-card--full" aria-labelledby="dm-docs-h">
+                <h2 id="dm-docs-h" class="dm-card-h">Documents</h2>
+                <div class="dm-card-body dm-card-body--docs">
+                  <template if:true={hasMissionId}>
+                    <c-document-uploader record-id={documentUploaderRecordId}>
+                    </c-document-uploader>
+                  </template>
+                  <template if:false={hasMissionId}>
+                    <p class="dm-empty">Aucune mission sélectionnée.</p>
+                  </template>
+                </div>
+              </section>
+            </template>
+
+            <template if:true={showMsg}>
+              <section class="dm-card dm-card--full" aria-label="Messagerie">
+                <h2 class="dm-card-h">Messagerie</h2>
+                <div class="dm-card-body dm-card-body--tight">
+                  <c-echange-mission></c-echange-mission>
+                </div>
+              </section>
+            </template>
+
+            <template if:true={showHon}>
+              <section class="dm-card dm-card--full" aria-labelledby="dm-hon-h">
+                <h2 id="dm-hon-h" class="dm-card-h">Honoraires</h2>
+                <div class="dm-card-body">
+                   <c-honoraire-form record-id={documentUploaderRecordId}>
+                   </c-honoraire-form>
+                </div>
+              </section>
+            </template>
+
+            <template if:true={showHist}>
+              <section class="dm-card dm-card--full" aria-labelledby="dm-hist-h">
+                <h2 id="dm-hist-h" class="dm-card-h">Historique</h2>
+                <div class="dm-card-body">
+                   <c-historique-phase record-id={documentUploaderRecordId}>
+                   </c-historique-phase>
+                </div>
+              </section>
+            </template>
+
+          </div>
+        </section>
+      </template>
+    </template>
+  </div>
+  </c-prestataire-shell>
+</template>

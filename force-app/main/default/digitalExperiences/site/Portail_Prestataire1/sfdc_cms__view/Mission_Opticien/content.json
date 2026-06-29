@@ -1,0 +1,67 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "Mission Opticien",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "children" : [ {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"f4d9b61d-3bbc-4d9b-8080-a4c3af7dda99\",\"columns\":[{\"UUID\":\"cc5140fc-c912-4eac-82ae-273522442246\",\"columnName\":\"Column 1\",\"columnKey\":\"col1\",\"columnWidth\":\"12\",\"seedComponents\":[]}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : { },
+              "definition" : "c:detailMissionOpticien",
+              "id" : "60fd5b24-d172-41aa-a887-4df577e320b9",
+              "type" : "component"
+            } ],
+            "id" : "cc5140fc-c912-4eac-82ae-273522442246",
+            "name" : "col1",
+            "title" : "Colonne 1",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "f4d9b61d-3bbc-4d9b-8080-a4c3af7dda99",
+          "type" : "component"
+        } ],
+        "id" : "c21611b5-72b6-4f60-b318-97bf06cc5f47",
+        "name" : "content",
+        "title" : "Contenu",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "pageTitle" : "Mission Opticien",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "0edabc2b-7983-48d4-a7a6-b68b1749623e",
+          "type" : "component"
+        } ],
+        "id" : "1d8cf502-c30e-45f2-be38-cff41f796526",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsFlexibleLayout",
+      "id" : "fdf54459-ce44-4749-9cb0-cb6a74a99697",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "custom-mission-opticien"
+  },
+  "urlName" : "mission-opticien"
+}

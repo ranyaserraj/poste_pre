@@ -1,0 +1,21 @@
+<template>
+  <template if:true={hasRecordId}>
+    <template if:true={showLoading}>
+      <p class="mm-empty">Chargement de la messagerie…</p>
+    </template>
+    <template if:true={showChat}>
+      <c-echange-mission-phase
+        key={activePhaseMissionId}
+        embedded
+        record-id={activePhaseMissionId}
+        mission-id={activePhaseMissionId}
+      ></c-echange-mission-phase>
+    </template>
+    <template if:true={showDisabled}>
+      <p class="mm-empty">{effectiveDisabledMessage}</p>
+    </template>
+  </template>
+  <template if:false={hasRecordId}>
+    <p class="mm-empty">Aucune phase sélectionnée — impossible d'afficher la messagerie.</p>
+  </template>
+</template>

@@ -20,7 +20,7 @@
     </values>
     <values>
         <field>Api_Nature__c</field>
-        <value xsi:type="xsd:string">AT_CONTROLE_MEDICAL</value>
+        <value xsi:type="xsd:string">MEDICAL_CONTROL</value>
     </values>
     <values>
         <field>Path_Branch_Slug__c</field>

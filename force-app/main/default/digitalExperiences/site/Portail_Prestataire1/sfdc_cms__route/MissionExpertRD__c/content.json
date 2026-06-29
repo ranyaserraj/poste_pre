@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "MissionExpertRD",
+  "contentBody" : {
+    "activeViewId" : "MissionExpertRD",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-missionexpertrd",
+    "urlPrefix" : "missionexpertrd"
+  },
+  "urlName" : "missionexpertrd"
+}

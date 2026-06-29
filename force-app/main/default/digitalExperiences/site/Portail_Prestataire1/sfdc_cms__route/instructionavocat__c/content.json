@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "instructionavocat",
+  "contentBody" : {
+    "activeViewId" : "instructionavocat",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-instructionavocat",
+    "urlPrefix" : "instructionavocat"
+  },
+  "urlName" : "instructionavocat"
+}

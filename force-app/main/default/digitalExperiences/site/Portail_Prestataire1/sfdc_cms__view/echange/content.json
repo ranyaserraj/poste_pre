@@ -1,0 +1,53 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "echange",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "id" : "a8c639da-71b4-42a2-9d26-fbac20b1587c",
+        "name" : "header",
+        "title" : "header",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : { },
+          "definition" : "c:echangeMission",
+          "id" : "295cbad2-edf1-4071-95cd-b5b0ef72f4ed",
+          "type" : "component"
+        } ],
+        "id" : "85fa3dbe-9862-4821-b2a8-5d82ce32111f",
+        "name" : "content",
+        "title" : "content",
+        "type" : "region"
+      }, {
+        "id" : "a604eecc-fb2c-44ac-8ea7-29c69f7c0b6d",
+        "name" : "footer",
+        "title" : "footer",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "pageTitle" : "echange",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "f693a8a2-7665-4a52-bab2-4d3cf0940e09",
+          "type" : "component"
+        } ],
+        "id" : "08983cd4-3d03-4e35-ad35-96625341ac0a",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsOneColLayout",
+      "id" : "4986151a-737c-49ba-8d8a-b5a960561a69",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "custom-echange"
+  },
+  "urlName" : "echange"
+}

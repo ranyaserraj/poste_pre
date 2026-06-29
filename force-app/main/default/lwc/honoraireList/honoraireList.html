@@ -1,0 +1,60 @@
+<template>
+    <div class="hl-container">
+
+        <!-- HEADER -->
+        <div class="hl-header">
+            <span class="hl-title">Notes d'honoraires</span>
+            <button class="btn btn-p" onclick={handleAdd}>+ Ajouter Note d'honoraires</button>
+        </div>
+
+        <!-- LISTE -->
+        <template if:true={hasHonoraires}>
+            <div class="hl-table">
+                <div class="hl-thead">
+                    <div class="hl-th">Numéro</div>
+                    <div class="hl-th">Type</div>
+                    <div class="hl-th">Montant HT</div>
+                    <div class="hl-th">Date</div>
+                    <div class="hl-th">Statut</div>
+                </div>
+                <template for:each={honoraires} for:item="h">
+                    <div key={h.Id} class="hl-row" data-id={h.Id} onclick={handleRowClick}>
+                        <div class="hl-td">{h.Numero_honoraire__c}</div>
+                        <div class="hl-td">{h.Type__c}</div>
+                        <div class="hl-td">{h.montantFmt}</div>
+                        <div class="hl-td">{h.dateFmt}</div>
+                        <div class="hl-td">
+                            <span class="hl-badge" style={h.statutStyle}>{h.Statut__c}</span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+
+        <template if:false={hasHonoraires}>
+            <div class="hl-empty">Aucune note d'honoraires pour cette mission.</div>
+        </template>
+
+        <!-- MODAL -->
+        <template if:true={showModal}>
+            <div class="modal-overlay" onclick={handleOverlayClick}>
+                <div class="modal-box" onclick={stopProp}>
+                    <div class="modal-hd">
+                        <span class="modal-title">
+                            {modalTitle}
+                        </span>
+                        <button class="modal-close" onclick={handleClose}>✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <c-honoraire-form
+                            mission-id={missionId}
+                            honoraire-id={selectedHonoraireId}
+                            onsaved={handleSaved}>
+                        </c-honoraire-form>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+    </div>
+</template>

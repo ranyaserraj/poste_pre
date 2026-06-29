@@ -1,5 +1,6 @@
 import { LightningElement, api, wire, track } from 'lwc';
 import getMissionDetails from '@salesforce/apex/MissionMedecinController.getMissionDetails';
+import getPersonnesImpliquees from '@salesforce/apex/MissionMedecinController.getPersonnesImpliquees';
 import { CurrentPageReference } from 'lightning/navigation';
 import {
   CANONICAL_MISSION_URL_PARAM,
@@ -8,10 +9,21 @@ import {
 
 const TAB_DEFS = [
   { id: 'infos', label: 'Infos', icon: 'utility:info' },
+  { id: 'persons', label: 'Personnes impliquées', icon: 'utility:people', badgeKey: 'persons', requiresPersonnesTab: true },
   { id: 'docs', label: 'Documents', icon: 'utility:attach', badgeKey: 'docs' },
   { id: 'msg', label: 'Messagerie', icon: 'utility:chat', badgeKey: 'msg' },
   { id: 'hon', label: 'Honoraires', icon: 'utility:moneybag' },
   { id: 'hist', label: 'Historique', icon: 'utility:clock' },
+];
+
+/** Ordre métier Path statut mission Médecin (indépendant de l’ordre picklist org). */
+const MEDECIN_STATUT_PATH = [
+  { value: 'Initiée', label: 'Initiée' },
+  { value: 'Prise en charge', label: 'Prise en charge' },
+  { value: 'Rejetée', label: 'Rejetée' },
+  { value: 'En cours de traitement', label: 'En cours de traitement' },
+  { value: 'Rapport envoyé', label: 'Rapport envoyé' },
+  { value: 'Cloturee', label: 'Clôturée' },
 ];
 
 function fieldMapFromPayload(fields) {
@@ -78,15 +90,6 @@ function fmt(v) {
   return String(v);
 }
 
-/** Étapes picklist Statut__c — affichage stepper simple (point + texte). */
-const STATUT_PATH_SEQUENCE = [
-  { key: 'initiee', label: 'Initiée', tokens: ['initiée', 'initiee'] },
-  { key: 'en_cours', label: 'En cours', tokens: ['en cours', 'en_cours'] },
-  { key: 'rapport_attendu', label: 'Rapport attendu', tokens: ['rapport attendu', 'rapport_attendu'] },
-  { key: 'rapport_recu', label: 'Rapport reçu', tokens: ['rapport reçu', 'rapport_recu'] },
-  { key: 'cloturee', label: 'Clôturée', tokens: ['clôturée', 'cloturee'] },
-];
-
 function stripAccentsLower(s) {
   return String(s || '')
     .trim()
@@ -95,23 +98,46 @@ function stripAccentsLower(s) {
     .toLowerCase();
 }
 
+/** Seul « Annulée » est exclu du path (détection sémantique, pas de liste de statuts). */
 function isStatutAnnulee(displayOrApi) {
   const n = stripAccentsLower(displayOrApi);
+  if (!n) {
+    return false;
+  }
   return n.includes('annul');
 }
 
-/**
- * Index de l’étape courante dans STATUT_PATH_SEQUENCE, ou -1 si inconnu / annulée.
- */
-function resolveStatutPathIndex(displayValue) {
-  if (!displayValue || displayValue === '—') return -1;
-  if (isStatutAnnulee(displayValue)) return -1;
-  const n = stripAccentsLower(displayValue);
-  for (let i = 0; i < STATUT_PATH_SEQUENCE.length; i++) {
-    const { tokens } = STATUT_PATH_SEQUENCE[i];
-    for (let j = 0; j < tokens.length; j++) {
-      const t = stripAccentsLower(tokens[j]);
-      if (n === t || n.includes(t.replace(/_/g, ' '))) {
+function normalizeStatutKey(s) {
+  return stripAccentsLower(String(s || ''))
+    .replace(/_/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isStatutRejetee(displayOrApi) {
+  const n = normalizeStatutKey(displayOrApi);
+  return n.includes('rejet');
+}
+
+function stepMatchesStatus(step, candidateNorm) {
+  if (!candidateNorm) return false;
+  const keys = [step.value, step.label].map(normalizeStatutKey).filter(Boolean);
+  return keys.some((k) => k === candidateNorm);
+}
+
+function resolveStatutPathIndex(sequence, statutApi, statutLabel) {
+  if (!sequence || !sequence.length) {
+    return -1;
+  }
+  const candidates = [statutApi, statutLabel]
+    .filter((v) => v != null && String(v).trim() !== '' && String(v).trim() !== '—')
+    .map((v) => normalizeStatutKey(v));
+  if (!candidates.length) {
+    return -1;
+  }
+  for (let i = 0; i < sequence.length; i++) {
+    for (const c of candidates) {
+      if (stepMatchesStatus(sequence[i], c)) {
         return i;
       }
     }
@@ -119,31 +145,33 @@ function resolveStatutPathIndex(displayValue) {
   return -1;
 }
 
-function buildStatusPathSteps(currentDisplay) {
-  const cancelled = isStatutAnnulee(currentDisplay);
-  const idx = cancelled ? -1 : resolveStatutPathIndex(currentDisplay);
+function buildStatusPathState(sequence, statutApi, statutLabel) {
+  const steps = (sequence || []).map((def) => ({
+    key: def.value,
+    label: def.label,
+    value: def.value,
+  }));
 
-  return STATUT_PATH_SEQUENCE.map((def, i) => {
-    let state = 'future';
-    if (cancelled) {
-      state = 'muted';
-    } else if (idx < 0) {
-      state = 'future';
-    } else if (i < idx) {
-      state = 'past';
-    } else if (i === idx) {
-      state = 'current';
-    } else {
-      state = 'future';
-    }
-    return {
-      key: def.key,
-      label: def.label,
-      itemClass: `dm-step-item dm-step-item--${state}`,
-      ariaCur: state === 'current' ? 'step' : undefined,
-      showChevron: i < STATUT_PATH_SEQUENCE.length - 1,
-    };
-  });
+  if (!steps.length) {
+    return { steps: [], currentStep: '', hasError: false };
+  }
+
+  const annulee =
+    isStatutAnnulee(statutApi) || isStatutAnnulee(statutLabel);
+  const rejetee =
+    isStatutRejetee(statutApi) || isStatutRejetee(statutLabel);
+  const idx = annulee
+    ? -1
+    : resolveStatutPathIndex(sequence, statutApi, statutLabel);
+
+  const currentStep =
+    idx >= 0 ? sequence[idx].value : steps[0].value;
+
+  return {
+    steps,
+    currentStep,
+    hasError: annulee || rejetee,
+  };
 }
 
 /**
@@ -225,6 +253,77 @@ function resolveMissionIdFromSearchParams(params) {
     return record;
   }
   return undefined;
+}
+
+function resolveTypeFromPayload(p) {
+  const rawType = p?.type;
+  let typeCode = String(p?.typeCode || '').trim().toUpperCase();
+  let typeLabel = String(p?.typeLabel || '').trim();
+
+  if (rawType && typeof rawType === 'object') {
+    typeCode = String(rawType.code || rawType.value || typeCode || '').trim().toUpperCase();
+    typeLabel = String(rawType.label || rawType.name || typeLabel || '').trim();
+  }
+
+  if (typeLabel.includes('{') && typeLabel.includes('code=')) {
+    typeLabel = '';
+  }
+  if (typeCode.includes('{') && typeCode.includes('code=')) {
+    typeCode = '';
+  }
+
+  if (!typeLabel && typeCode) {
+    const map = { VICTIM: 'Victime', THIRD_PARTY: 'Tiers', WITNESS: 'Témoin' };
+    typeLabel = map[typeCode] || typeCode;
+  }
+  if (!typeLabel) {
+    typeLabel = 'Victime';
+  }
+  return { typeCode, typeLabel };
+}
+
+function buildPersonDisplayRow(p, index) {
+  const prenom = (p.firstName || '').trim();
+  const nom = (p.lastName || '').trim();
+  const civ = (p.civility || '').trim();
+  const { typeCode, typeLabel } = resolveTypeFromPayload(p);
+  const initiales =
+    ((prenom.charAt(0) || '') + (nom.charAt(0) || '')).toUpperCase() || '?';
+
+  let typeKind = 'victime';
+  if (typeCode === 'THIRD_PARTY' || stripAccentsLower(typeLabel).includes('tiers')) {
+    typeKind = 'tiers';
+  } else if (typeCode === 'WITNESS' || stripAccentsLower(typeLabel).includes('temoin')) {
+    typeKind = 'temoin';
+  } else if (stripAccentsLower(typeLabel).includes('assur')) {
+    typeKind = 'assure';
+  }
+
+  const etat = (p.healthState || '').trim() || '—';
+  const etatN = stripAccentsLower(etat);
+  let etatClass = 'dm-personne-etat';
+  if (etatN.includes('deced') || etatN.includes('decede')) {
+    etatClass += ' dm-personne-etat--severe';
+  } else if (etatN.includes('bless')) {
+    etatClass += ' dm-personne-etat--warn';
+  } else if (etatN.includes('indemne') || etatN.includes('non bless')) {
+    etatClass += ' dm-personne-etat--ok';
+  }
+
+  const fullName = [civ, prenom, nom].filter(Boolean).join(' ') || '—';
+
+  return {
+    key: `person-${index}-${nom}-${prenom}`,
+    initiales,
+    fullName,
+    typeLabel,
+    dateNaissance: p.birthDate || '—',
+    etatSante: etat,
+    etatClass,
+    typeBandClass: `dm-personne-band dm-personne-band--${typeKind}`,
+    avatarClass: `dm-personne-avatar dm-personne-avatar--${typeKind}`,
+    typeBadgeClass: `dm-personne-badge dm-personne-badge--${typeKind}`,
+  };
 }
 
 /** Secours LWR : paramètres parfois absents de CurrentPageReference.state. */
@@ -318,7 +417,13 @@ export default class DetailMissionMedecin extends LightningElement {
   @track leftCardFields = [];
   @track rightCardFields = [];
   @track statusPathSteps = [];
+  @track pathCurrentStep = '';
+  @track pathHasError = false;
   @track missionStatutCancelled = false;
+
+  _statutPathSequence = [...MEDECIN_STATUT_PATH];
+  _currentStatutApi = '';
+  _currentStatutLabel = '';
 
   error;
   isLoading = true;
@@ -326,7 +431,16 @@ export default class DetailMissionMedecin extends LightningElement {
   messagingDisabledMessage =
     'Messagerie indisponible : mission non synchronisée avec le gestionnaire ou profil non éligible.';
   msgBadgeCount = 0;
-  docsBadgeCount = 2;
+  docsBadgeCount = 0;
+  personsBadgeCount = 0;
+
+  showPersonnesTab = false;
+  @track personnes = [];
+  @track personnesCount = 0;
+  @track personnesLoading = false;
+  @track personnesError;
+  @track personnesSource = '';
+  _personnesLoaded = false;
 
   get hasMissionId() {
     return !!this.effectiveMissionRecordId;
@@ -344,6 +458,17 @@ export default class DetailMissionMedecin extends LightningElement {
   /** @deprecated utiliser effectiveMissionRecordId */
   get documentUploaderRecordId() {
     return this.effectiveMissionRecordId;
+  }
+
+  _rebuildStatusPathSteps() {
+    const state = buildStatusPathState(
+      this._statutPathSequence,
+      this._currentStatutApi,
+      this._currentStatutLabel
+    );
+    this.statusPathSteps = state.steps;
+    this.pathCurrentStep = state.currentStep;
+    this.pathHasError = state.hasError;
   }
 
   connectedCallback() {
@@ -432,6 +557,20 @@ export default class DetailMissionMedecin extends LightningElement {
     const missionNature = data.missionNature != null ? String(data.missionNature) : null;
     const typePrestataire = data.typePrestataire != null ? String(data.typePrestataire) : null;
 
+    this.showPersonnesTab = data.personnesTabEnabled === true;
+    this._personnesLoaded = false;
+    this.personnes = [];
+    this.personnesCount = 0;
+    this.personnesBadgeCount = 0;
+    this.personnesError = undefined;
+    this.personnesSource = '';
+    if (this.activeTab === 'persons' && !this.showPersonnesTab) {
+      this.activeTab = 'infos';
+    }
+    if (this.showPersonnesTab) {
+      void this.loadPersonnesImpliquees();
+    }
+
     const titleRaw =
       pickField(map, [
         'Numero_mission__c',
@@ -459,17 +598,17 @@ export default class DetailMissionMedecin extends LightningElement {
         : null;
     this.badgeStatut = fmt(statutLabelRaw ?? pickField(map, ['Statut__c']));
 
-    const pathSource =
-      (statutApiRaw && statutApiRaw) ||
-      (statutLabelRaw && statutLabelRaw) ||
-      (() => {
-        const pf = pickField(map, ['Statut__c']);
-        return pf != null && String(pf).trim() !== '' ? String(pf).trim() : '';
-      })();
+    this._currentStatutApi = statutApiRaw || '';
+    this._currentStatutLabel =
+      statutLabelRaw ||
+      (this.badgeStatut !== '—' ? this.badgeStatut : '') ||
+      pickField(map, ['Statut__c']) ||
+      '';
 
-    const cancelledFlag = isStatutAnnulee(pathSource) || isStatutAnnulee(this.badgeStatut);
-    this.missionStatutCancelled = cancelledFlag;
-    this.statusPathSteps = buildStatusPathSteps(pathSource || this.badgeStatut);
+    this.missionStatutCancelled =
+      isStatutAnnulee(this._currentStatutApi) ||
+      isStatutAnnulee(this._currentStatutLabel);
+    this._rebuildStatusPathSteps();
 
     this.badgeBranche = fmt(missionBranche ?? pickField(map, ['Branche__c']));
     this.badgeType = typePrestataire && fmt(typePrestataire) !== '—' ? fmt(typePrestataire) : 'Médecin';
@@ -572,7 +711,18 @@ export default class DetailMissionMedecin extends LightningElement {
     this.badgeBranche = '';
     this.badgeType = 'Médecin';
     this.statusPathSteps = [];
+    this.pathCurrentStep = '';
+    this.pathHasError = false;
     this.missionStatutCancelled = false;
+    this._currentStatutApi = '';
+    this._currentStatutLabel = '';
+    this._statutPathSequence = [...MEDECIN_STATUT_PATH];
+    this.showPersonnesTab = false;
+    this.personnes = [];
+    this.personnesCount = 0;
+    this.personsBadgeCount = 0;
+    this.personnesError = undefined;
+    this._personnesLoaded = false;
   }
 
   get hasLeftFields() {
@@ -604,15 +754,21 @@ export default class DetailMissionMedecin extends LightningElement {
     return (this.statusPathSteps || []).length > 0;
   }
 
+  get showPathStatutLabel() {
+    const s = (this.badgeStatut || '').trim();
+    return s.length > 0 && s !== '—' && !this.missionStatutCancelled;
+  }
+
   get showBrancheBadge() {
     return this.badgeBranche && this.badgeBranche !== '—';
   }
 
   get tabsNav() {
-    return TAB_DEFS.map((t) => {
+    return TAB_DEFS.filter((t) => !t.requiresPersonnesTab || this.showPersonnesTab).map((t) => {
       let badgeCount = 0;
       if (t.badgeKey === 'msg') badgeCount = this.msgBadgeCount;
       if (t.badgeKey === 'docs') badgeCount = this.docsBadgeCount;
+      if (t.badgeKey === 'persons') badgeCount = this.personsBadgeCount;
       return {
         ...t,
         key: t.id,
@@ -626,7 +782,40 @@ export default class DetailMissionMedecin extends LightningElement {
 
   handleTabClick(event) {
     const id = event.currentTarget?.dataset?.id;
-    if (id) this.activeTab = id;
+    if (!id) return;
+    this.activeTab = id;
+    if (id === 'persons' && this.showPersonnesTab && !this._personnesLoaded) {
+      void this.loadPersonnesImpliquees();
+    }
+  }
+
+  async loadPersonnesImpliquees() {
+    const id = this.effectiveMissionRecordId;
+    if (!id || !this.showPersonnesTab) {
+      return;
+    }
+    this.personnesLoading = true;
+    this.personnesError = undefined;
+    try {
+      const data = await getPersonnesImpliquees({ missionId: String(id) });
+      const rows = Array.isArray(data?.persons) ? data.persons : [];
+      this.personnes = rows.map((p, i) => buildPersonDisplayRow(p, i));
+      this.personnesCount = this.personnes.length;
+      this.personsBadgeCount = this.personnesCount;
+      this.personnesSource = data?.source || '';
+      this._personnesLoaded = true;
+    } catch (e) {
+      const body = e?.body;
+      this.personnesError =
+        (typeof body?.message === 'string' && body.message) ||
+        e?.message ||
+        'Impossible de charger les personnes impliquées.';
+      this.personnes = [];
+      this.personnesCount = 0;
+      this.personsBadgeCount = 0;
+    } finally {
+      this.personnesLoading = false;
+    }
   }
 
   handleBack() {
@@ -635,6 +824,16 @@ export default class DetailMissionMedecin extends LightningElement {
 
   get showInfos() {
     return this.activeTab === 'infos';
+  }
+  get showPersons() {
+    return this.activeTab === 'persons';
+  }
+  get hasPersonnes() {
+    return (this.personnes || []).length > 0;
+  }
+
+  get personnesSourceIsGestionnaire() {
+    return this.personnesSource === 'gestionnaire';
   }
   get showDocs() {
     return this.activeTab === 'docs';

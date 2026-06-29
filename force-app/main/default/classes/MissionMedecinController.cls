@@ -171,8 +171,315 @@ public with sharing class MissionMedecinController {
             'numeroMissionGestionnaire' => externalNumeroMission(mission),
             'apiMissionId' => numeroMissionAsLong(mission),
             'messagingEnabled' => isMessagingEnabled(mission),
-            'echangesNonLus' => mission.Echanges_non_lus__c
+            'echangesNonLus' => mission.Echanges_non_lus__c,
+            'personnesTabEnabled' => isBrancheAT(
+                mergeNormForFieldSetMatch('Branche__c', ctx.Branche__c)
+            ) && isNatureControleMedicale(
+                mergeNormForFieldSetMatch('Nature_Mission__c', ctx.Nature_Mission__c)
+            )
         };
+    }
+
+    /**
+     * Personnes impliquées (AT — Contrôle médicale) : GET gestionnaire /assures/salesforce/{idSalesforce}.
+     * Repli sur Personnes_impliquees__c local si l’API est vide ou indisponible.
+     */
+    @AuraEnabled(cacheable=false)
+    public static Map<String, Object> getPersonnesImpliquees(String missionId) {
+        Id mid = parseMissionRecordId(missionId);
+        if (mid == null) {
+            throw new AuraHandledException('missionId requis ou invalide');
+        }
+
+        Id accountId = resolveCurrentUserAccountId();
+        List<Mission__c> rows = [
+            SELECT Id, Branche__c, Nature_Mission__c, Personnes_impliquees__c
+            FROM Mission__c
+            WHERE Id = :mid AND Prestataire__c = :accountId
+            LIMIT 1
+        ];
+        if (rows.isEmpty()) {
+            throw new AuraHandledException(
+                'Mission introuvable ou non associée à votre compte prestataire.'
+            );
+        }
+
+        Mission__c mission = rows[0];
+        String bNorm = mergeNormForFieldSetMatch('Branche__c', mission.Branche__c);
+        String nNorm = mergeNormForFieldSetMatch('Nature_Mission__c', mission.Nature_Mission__c);
+        if (!isBrancheAT(bNorm) || !isNatureControleMedicale(nNorm)) {
+            throw new AuraHandledException(
+                'Les personnes impliquées ne sont disponibles que pour les missions AT — Contrôle médicale.'
+            );
+        }
+
+        String sfId = resolveAssuresSalesforceId(mission);
+        List<Map<String, Object>> displayRows = new List<Map<String, Object>>();
+        String source = 'local';
+
+        try {
+            List<Map<String, Object>> fromApi =
+                MissionGestionnaireAssuredService.getAssuresBySalesforceId(sfId);
+            if (fromApi != null && !fromApi.isEmpty()) {
+                for (Map<String, Object> row : fromApi) {
+                    displayRows.add(mapAssuredApiToDisplay(row));
+                }
+                source = 'gestionnaire';
+            }
+        } catch (Exception e) {
+            // Repli local ci-dessous
+        }
+
+        if (displayRows.isEmpty()) {
+            for (Map<String, Object> row : parseLocalPersonnesImpliquees(mission.Personnes_impliquees__c)) {
+                displayRows.add(mapAssuredApiToDisplay(row));
+            }
+            source = 'local';
+        }
+
+        return new Map<String, Object>{
+            'persons' => displayRows,
+            'count' => displayRows.size(),
+            'source' => source,
+            'idSalesforce' => sfId
+        };
+    }
+
+    private static Id resolveCurrentUserAccountId() {
+        User currentUser = [
+            SELECT ContactId
+            FROM User
+            WHERE Id = :UserInfo.getUserId()
+            LIMIT 1
+        ];
+        if (currentUser.ContactId == null) {
+            throw new AuraHandledException(
+                'Utilisateur sans Contact — impossible de vérifier l’accès à la mission.'
+            );
+        }
+        Contact userContact = [
+            SELECT AccountId
+            FROM Contact
+            WHERE Id = :currentUser.ContactId
+            LIMIT 1
+        ];
+        if (userContact.AccountId == null) {
+            throw new AuraHandledException(
+                'Utilisateur sans Account — impossible de vérifier l’accès à la mission.'
+            );
+        }
+        return userContact.AccountId;
+    }
+
+    private static String resolveAssuresSalesforceId(Mission__c mission) {
+        if (mission == null) {
+            return null;
+        }
+        String raw = mission.Personnes_impliquees__c;
+        if (String.isNotBlank(raw)) {
+            String t = raw.trim();
+            if (
+                (t.length() == 15 || t.length() == 18) &&
+                Pattern.matches('^[a-zA-Z0-9]{15,18}$', t)
+            ) {
+                return t;
+            }
+        }
+        return String.valueOf(mission.Id);
+    }
+
+    private static List<Map<String, Object>> parseLocalPersonnesImpliquees(String raw) {
+        List<Map<String, Object>> out = new List<Map<String, Object>>();
+        if (String.isBlank(raw)) {
+            return out;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.startsWith('{')) {
+            try {
+                Map<String, Object> root = (Map<String, Object>) JSON.deserializeUntyped(trimmed);
+                Object assuresObj = root != null ? root.get('assures') : null;
+                if (assuresObj instanceof List<Object>) {
+                    for (Object o : (List<Object>) assuresObj) {
+                        if (o instanceof Map<String, Object>) {
+                            out.add(mapPortailRowToApiShape((Map<String, Object>) o));
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                // ignore
+            }
+            return out;
+        }
+        if (trimmed.contains('|')) {
+            for (String line : trimmed.split('\n')) {
+                if (String.isBlank(line)) {
+                    continue;
+                }
+                List<String> p = line.split('\\|', -1);
+                if (p.size() < 4) {
+                    continue;
+                }
+                out.add(
+                    mapPortailRowToApiShape(
+                        new Map<String, Object>{
+                            'personType' => p[0],
+                            'civilite' => p.size() > 1 ? p[1] : null,
+                            'nom' => p.size() > 2 ? p[2] : '',
+                            'prenom' => p.size() > 3 ? p[3] : '',
+                            'dateNaissance' => p.size() > 4 ? p[4] : null,
+                            'etatSante' => p.size() > 5 ? p[5] : null
+                        }
+                    )
+                );
+            }
+        }
+        return out;
+    }
+
+    private static Map<String, Object> mapPortailRowToApiShape(Map<String, Object> portail) {
+        String typeFr = stringVal(portail.get('personType'));
+        String typeApi = 'VICTIM';
+        if (String.isNotBlank(typeFr)) {
+            if (typeFr.equalsIgnoreCase('Tiers')) {
+                typeApi = 'THIRD_PARTY';
+            } else if (typeFr.equalsIgnoreCase('Témoin') || typeFr.equalsIgnoreCase('Temoin')) {
+                typeApi = 'WITNESS';
+            }
+        }
+        return new Map<String, Object>{
+            'type' => typeApi,
+            'civility' => stringVal(portail.get('civilite')),
+            'lastName' => stringVal(portail.get('nom')),
+            'firstName' => stringVal(portail.get('prenom')),
+            'birthDate' => stringVal(portail.get('dateNaissance')),
+            'healthState' => stringVal(portail.get('etatSante'))
+        };
+    }
+
+    private static Map<String, Object> mapAssuredApiToDisplay(Map<String, Object> api) {
+        if (api == null) {
+            return new Map<String, Object>();
+        }
+        Map<String, String> typeFields = extractTypeFields(api.get('type'));
+        if (String.isBlank(typeFields.get('code')) && String.isBlank(typeFields.get('label'))) {
+            typeFields = extractTypeFields(api.get('personType'));
+        }
+        String typeCode = typeFields.get('code');
+        String typeLabel = typeFields.get('label');
+        if (String.isBlank(typeLabel)) {
+            typeLabel = mapAssuredTypeLabel(typeCode);
+        }
+        if (String.isBlank(typeCode) && String.isNotBlank(typeLabel)) {
+            typeCode = typeLabel;
+        }
+
+        String civility = extractScalarString(api.get('civility'));
+        if (String.isBlank(civility)) {
+            civility = extractScalarString(api.get('civilite'));
+        }
+        String health = extractScalarString(api.get('healthState'));
+        if (String.isBlank(health)) {
+            health = extractScalarString(api.get('etatSante'));
+        }
+        String firstName = extractScalarString(api.get('firstName'));
+        if (String.isBlank(firstName)) {
+            firstName = extractScalarString(api.get('prenom'));
+        }
+        String lastName = extractScalarString(api.get('lastName'));
+        if (String.isBlank(lastName)) {
+            lastName = extractScalarString(api.get('nom'));
+        }
+        String birthRaw = extractScalarString(api.get('birthDate'));
+        if (String.isBlank(birthRaw)) {
+            birthRaw = extractScalarString(api.get('dateNaissance'));
+        }
+
+        return new Map<String, Object>{
+            'typeLabel' => String.isNotBlank(typeLabel) ? typeLabel : 'Victime',
+            'typeCode' => typeCode != null ? typeCode.toUpperCase() : '',
+            'civility' => civility,
+            'firstName' => firstName,
+            'lastName' => lastName,
+            'birthDate' => formatDateDisplay(birthRaw),
+            'healthState' => health
+        };
+    }
+
+    private static Map<String, String> extractTypeFields(Object raw) {
+        Map<String, String> out = new Map<String, String>{
+            'code' => '',
+            'label' => ''
+        };
+        if (raw == null) {
+            return out;
+        }
+        if (raw instanceof Map<String, Object>) {
+            Map<String, Object> m = (Map<String, Object>) raw;
+            out.put('code', stringVal(m.get('code')));
+            out.put('label', stringVal(m.get('label')));
+            if (String.isBlank(out.get('label'))) {
+                out.put('label', stringVal(m.get('name')));
+            }
+            return out;
+        }
+        String scalar = stringVal(raw);
+        out.put('code', scalar);
+        out.put('label', mapAssuredTypeLabel(scalar));
+        return out;
+    }
+
+    private static String extractScalarString(Object raw) {
+        if (raw == null) {
+            return null;
+        }
+        if (raw instanceof Map<String, Object>) {
+            Map<String, Object> m = (Map<String, Object>) raw;
+            if (m.containsKey('label') && m.get('label') != null) {
+                return stringVal(m.get('label'));
+            }
+            if (m.containsKey('code') && m.get('code') != null) {
+                return stringVal(m.get('code'));
+            }
+            if (m.containsKey('value') && m.get('value') != null) {
+                return stringVal(m.get('value'));
+            }
+        }
+        return stringVal(raw);
+    }
+
+    private static String mapAssuredTypeLabel(String typeCode) {
+        if (String.isBlank(typeCode)) {
+            return 'Victime';
+        }
+        String t = typeCode.trim().toUpperCase();
+        if (t == 'THIRD_PARTY') {
+            return 'Tiers';
+        }
+        if (t == 'WITNESS') {
+            return 'Témoin';
+        }
+        if (t == 'VICTIM') {
+            return 'Victime';
+        }
+        return typeCode;
+    }
+
+    private static String formatDateDisplay(String raw) {
+        if (String.isBlank(raw)) {
+            return '—';
+        }
+        String s = raw.trim();
+        if (s.contains('-') && s.length() >= 10) {
+            List<String> parts = s.substring(0, 10).split('-');
+            if (parts.size() == 3) {
+                return parts[2] + '/' + parts[1] + '/' + parts[0];
+            }
+        }
+        return s;
+    }
+
+    private static String stringVal(Object o) {
+        return o == null ? null : String.valueOf(o);
     }
 
     private static Boolean isMessagingEnabled(Mission__c mission) {

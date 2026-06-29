@@ -1,0 +1,53 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "MissionMedecin",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "id" : "2e17bd8c-0a48-493f-a031-b307a3b89153",
+        "name" : "header",
+        "title" : "header",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : { },
+          "definition" : "c:detailMissionMedecin",
+          "id" : "3dfa34e7-9cf6-4bb2-9544-00a938ca9c31",
+          "type" : "component"
+        } ],
+        "id" : "de4226b9-9816-4a36-a891-87c32fb79fde",
+        "name" : "content",
+        "title" : "content",
+        "type" : "region"
+      }, {
+        "id" : "e535256a-a34b-42ef-abde-65bcfac85787",
+        "name" : "footer",
+        "title" : "footer",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "pageTitle" : "MissionMedecin",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "54902bcb-2d01-45f9-bd5e-dd9e5ab37a0c",
+          "type" : "component"
+        } ],
+        "id" : "379afebe-1dd2-497b-8f53-ce65de40d65d",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsOneColLayout",
+      "id" : "31cad1bb-4479-4389-a957-1473a09418b4",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "custom-missionmedecin"
+  },
+  "urlName" : "missionmedecin"
+}

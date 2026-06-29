@@ -110,6 +110,55 @@ private class MissionMessageControllerTest {
     }
 
     @IsTest
+    static void getMessagingGate_clinique_rt_match_without_prestataire_link() {
+        Id cliniqueMissionRtId = [
+            SELECT Id
+            FROM RecordType
+            WHERE SObjectType = 'Mission__c' AND DeveloperName = 'Clinique'
+            LIMIT 1
+        ]
+        .Id;
+        Id cliniqueAccountRtId = [
+            SELECT Id
+            FROM RecordType
+            WHERE SObjectType = 'Account' AND DeveloperName = 'Clinique'
+            LIMIT 1
+        ]
+        .Id;
+
+        Account accClinique = new Account(
+            Name = 'Clinique portail',
+            RecordTypeId = cliniqueAccountRtId
+        );
+        insert accClinique;
+
+        Account accOther = new Account(Name = 'Autre clinique');
+        insert accOther;
+
+        Contact con = new Contact(LastName = 'Clinique', AccountId = accClinique.Id);
+        insert con;
+
+        Mission__c m = new Mission__c(
+            Name = 'Mission clinique gate',
+            RecordTypeId = cliniqueMissionRtId,
+            Prestataire__c = accOther.Id,
+            Type_Prestataire__c = 'Clinique'
+        );
+        insert m;
+
+        User u = createPortalUser(con.Id);
+        System.runAs(u) {
+            MissionMessageController.MessagingGateDto gate =
+                MissionMessageController.getMessagingGate(m.Id);
+            System.assertNotEquals(
+                'Mission introuvable ou accès refusé.',
+                gate.disabledMessage,
+                'Clinique : accès aligné fiche mission (RT Clinique)'
+            );
+        }
+    }
+
+    @IsTest
     static void getMessages_success() {
         if (!MissionEchangeLocalService.isAvailable()) {
             return;
@@ -150,6 +199,87 @@ private class MissionMessageControllerTest {
             System.assertEquals(false, msgs[0].isMine);
         }
         Test.stopTest();
+    }
+
+    @IsTest
+    static void createInboundSynced_skips_duplicate_gestionnaire_message() {
+        if (!MissionEchangeLocalService.isAvailable()) {
+            return;
+        }
+        Account acc = new Account(Name = 'Med Dedup');
+        insert acc;
+        Mission__c m = new Mission__c(
+            Name = 'Mission dedup',
+            Prestataire__c = acc.Id,
+            Type_Prestataire__c = 'Medecin',
+            Numero_mission2__c = '202605180099'
+        );
+        insert m;
+
+        MissionMessageController.MessageDto first =
+            MissionEchangeLocalService.createInboundSynced(
+                m.Id,
+                'ok',
+                'INFORMATION',
+                'Gestionnaire',
+                42,
+                '2026-06-16T20:13:00Z'
+            );
+        MissionMessageController.MessageDto second =
+            MissionEchangeLocalService.createInboundSynced(
+                m.Id,
+                'ok',
+                'INFORMATION',
+                'Gestionnaire',
+                42,
+                '2026-06-16T20:13:00Z'
+            );
+
+        System.assertNotEquals(null, first);
+        System.assertNotEquals(null, second);
+        System.assertEquals(first.sfExchangeId, second.sfExchangeId);
+
+        List<MissionMessageController.MessageDto> local =
+            MissionEchangeLocalService.getMessages(m.Id);
+        System.assertEquals(1, local.size());
+    }
+
+    @IsTest
+    static void getMessages_does_not_duplicate_archived_gestionnaire() {
+        if (!MissionEchangeLocalService.isAvailable()) {
+            return;
+        }
+        Account acc = new Account(Name = 'Med Poll');
+        insert acc;
+        Contact con = new Contact(LastName = 'Poll', AccountId = acc.Id);
+        insert con;
+        Mission__c m = new Mission__c(
+            Name = 'Mission poll',
+            Prestataire__c = acc.Id,
+            Type_Prestataire__c = 'Medecin',
+            Numero_mission2__c = '202605180021'
+        );
+        insert m;
+
+        MissionEchangeLocalService.createInboundSynced(
+            m.Id,
+            'Bonjour',
+            'INFORMATION',
+            'GS',
+            1,
+            '2026-05-18T10:00:00Z'
+        );
+
+        User u = createPortalUser(con.Id);
+        Test.setMock(HttpCalloutMock.class, new MessagesMock());
+        System.runAs(u) {
+            List<MissionMessageController.MessageDto> firstLoad =
+                MissionMessageController.getMessages(m.Id);
+            List<MissionMessageController.MessageDto> secondLoad =
+                MissionMessageController.getMessages(m.Id);
+            System.assertEquals(1, firstLoad.size());
+            System.assertEquals(1, secondLoad.size());
+        }
     }
 
     @IsTest

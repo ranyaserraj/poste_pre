@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Forcer_Numero_Police_Defaut__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Si coché, la sync API ignore Numero_police__c saisi et envoie toujours Default_Numero_Police__c (tests / sandbox).</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Forcer numéro police par défaut (sync)</label>
+    <type>Checkbox</type>
+</CustomField>

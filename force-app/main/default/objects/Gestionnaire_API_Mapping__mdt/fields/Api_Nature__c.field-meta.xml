@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Api_Nature__c</fullName>
-    <description>Valeur du champ JSON &quot;nature&quot; attendue par l&apos;API (ex. VACATION_SIEGE).</description>
+    <description>Enum API nature (MissionAutoDto) : MEDICAL_CONTROL, VACATION_SIEGE, CARE_AND_SUPPORT, etc.</description>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
     <label>Code nature API</label>

@@ -1,0 +1,39 @@
+<template>
+    <div class="sidebar-container">
+        <div class="sidebar-header">
+            <div class="logo-area">
+                <lightning-icon icon-name="utility:company" size="small" class="logo-icon"></lightning-icon>
+                <span class="logo-text">Portail Prestataires</span>
+            </div>
+            <button type="button" class="toggle-btn" onclick={toggleSidebar} title={toggleTitle} aria-label={toggleTitle}>
+                <lightning-icon icon-name={toggleIcon} size="xx-small"></lightning-icon>
+            </button>
+        </div>
+
+        <div class="nav-section">
+            <h2 class="section-title">Navigation</h2>
+            <ul class="nav-list">
+                <li class={dashboardClass} onclick={handleNavClick} data-id="dashboard">
+                    <div class="nav-item-content">
+                        <lightning-icon icon-name="utility:home" size="xx-small" class="nav-icon"></lightning-icon>
+                        <span class="nav-label">Accueil</span>
+                    </div>
+                </li>
+                <li class={missionsClass} onclick={handleNavClick} data-id="missions">
+                    <div class="nav-item-content">
+                        <lightning-icon icon-name="utility:case" size="xx-small" class="nav-icon"></lightning-icon>
+                        <span class="nav-label">Mes missions</span>
+                    </div>
+                    <span class="badge badge-blue">3</span>
+                </li>
+                <li class={honorairesClass} onclick={handleNavClick} data-id="honoraires">
+                    <div class="nav-item-content">
+                        <lightning-icon icon-name="utility:moneybag" size="xx-small" class="nav-icon"></lightning-icon>
+                        <span class="nav-label">Mes honoraires</span>
+                    </div>
+                    <span class="badge badge-orange">1</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</template>

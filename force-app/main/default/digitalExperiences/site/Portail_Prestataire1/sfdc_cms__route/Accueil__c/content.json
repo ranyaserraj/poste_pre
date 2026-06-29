@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "Accueil",
+  "contentBody" : {
+    "activeViewId" : "accueil2",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-accueil",
+    "urlPrefix" : "accueil"
+  },
+  "urlName" : "accueil"
+}

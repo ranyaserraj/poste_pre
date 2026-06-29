@@ -51,24 +51,32 @@
             </div>
 
             <template if:true={showStatusPath}>
-              <nav class="dm-path-wrap" aria-label="Progression du statut de la mission">
+              <div class="dm-path-wrap" aria-label="Progression du statut de la mission">
                 <template if:true={missionStatutCancelled}>
-                  <p class="dm-path-banner" role="status">Cette mission est <strong>annulée</strong>.</p>
+                  <p class="dm-path-banner" role="status">
+                    Statut actuel : <strong>{badgeStatut}</strong>
+                  </p>
                 </template>
-                <div class="dm-stepper" role="list">
+                <lightning-progress-indicator
+                  current-step={pathCurrentStep}
+                  has-error={pathHasError}
+                  type="path"
+                  variant="base"
+                >
                   <template for:each={statusPathSteps} for:item="st">
-                    <span key={st.key} class="dm-step-wrap" role="listitem" aria-current={st.ariaCur}>
-                      <span class={st.itemClass}>
-                        <span class="dm-step-dot" aria-hidden="true"></span>
-                        <span class="dm-step-lbl">{st.label}</span>
-                      </span>
-                      <template if:true={st.showChevron}>
-                        <span class="dm-step-chev" aria-hidden="true">›</span>
-                      </template>
-                    </span>
+                    <lightning-progress-step
+                      key={st.key}
+                      label={st.label}
+                      value={st.value}
+                    ></lightning-progress-step>
                   </template>
-                </div>
-              </nav>
+                </lightning-progress-indicator>
+                <template if:true={showPathStatutLabel}>
+                  <p class="dm-path-statut-lbl">
+                    Statut : <strong>{badgeStatut}</strong>
+                  </p>
+                </template>
+              </div>
             </template>
 
             <dl class="dm-summary-strip">
@@ -114,6 +122,81 @@
           </nav>
 
           <div class="dm-body">
+            <template if:true={showPersons}>
+              <section class="dm-card dm-card--full" aria-labelledby="dm-persons-h">
+                <h2 id="dm-persons-h" class="dm-card-h">Personnes impliquées</h2>
+                <div class="dm-card-body">
+                  <template if:true={personnesLoading}>
+                    <div class="dm-pi-loading">
+                      <lightning-spinner alternative-text="Chargement" size="small" variant="brand"></lightning-spinner>
+                      <span class="dm-pi-loading-txt">Chargement depuis le gestionnaire…</span>
+                    </div>
+                  </template>
+
+                  <template if:false={personnesLoading}>
+                    <template if:true={personnesError}>
+                      <div class="dm-pi-error">
+                        <lightning-icon icon-name="utility:error" size="small" alternative-text="Erreur" class="dm-pi-error-icn"></lightning-icon>
+                        <span>{personnesError}</span>
+                      </div>
+                    </template>
+
+                    <template if:false={personnesError}>
+                      <div class="dm-pi-header">
+                        <div class="dm-pi-header-icon">
+                          <lightning-icon icon-name="utility:people" size="small" alternative-text="Personnes impliquées"></lightning-icon>
+                        </div>
+                        <span class="dm-pi-header-text">Personnes impliquées dans le sinistre</span>
+                        <span class="dm-pi-header-count">{personnesCount}</span>
+                      </div>
+
+                      <template if:true={hasPersonnes}>
+                        <ul class="dm-pi-list" role="list">
+                          <template for:each={personnes} for:item="pers">
+                            <li key={pers.key} class="dm-pi-card">
+                              <div class={pers.typeBandClass}></div>
+                              <div class="dm-pi-card-main">
+                                <div class={pers.avatarClass}>
+                                  <span>{pers.initiales}</span>
+                                </div>
+                                <div class="dm-pi-card-body">
+                                  <p class="dm-pi-fullname">{pers.fullName}</p>
+                                  <dl class="dm-pi-details">
+                                    <div class="dm-pi-detail-item">
+                                      <dt class="dm-pi-detail-lbl">Type de personne</dt>
+                                      <dd class="dm-pi-detail-val">
+                                        <span class={pers.typeBadgeClass}>{pers.typeLabel}</span>
+                                      </dd>
+                                    </div>
+                                    <div class="dm-pi-detail-item">
+                                      <dt class="dm-pi-detail-lbl">Date de naissance</dt>
+                                      <dd class="dm-pi-detail-val">{pers.dateNaissance}</dd>
+                                    </div>
+                                    <div class="dm-pi-detail-item">
+                                      <dt class="dm-pi-detail-lbl">État de santé</dt>
+                                      <dd class={pers.etatClass}>{pers.etatSante}</dd>
+                                    </div>
+                                  </dl>
+                                </div>
+                              </div>
+                            </li>
+                          </template>
+                        </ul>
+                      </template>
+
+                      <template if:false={hasPersonnes}>
+                        <div class="dm-pi-empty">
+                          <lightning-icon icon-name="utility:people" size="large" alternative-text="Aucune personne" class="dm-pi-empty-icn"></lightning-icon>
+                          <p class="dm-pi-empty-title">Aucune personne impliquée</p>
+                          <p class="dm-pi-empty-sub">Les personnes seront disponibles après synchronisation avec le gestionnaire.</p>
+                        </div>
+                      </template>
+                    </template>
+                  </template>
+                </div>
+              </section>
+            </template>
+
             <template if:true={showInfos}>
               <div class="dm-grid">
                 <section class="dm-card" aria-labelledby="dm-info-left-h">
@@ -202,7 +285,12 @@
               <section class="dm-card dm-card--full" aria-labelledby="dm-hon-h">
                 <h2 id="dm-hon-h" class="dm-card-h">Honoraires</h2>
                 <div class="dm-card-body">
-                  <p class="dm-empty">Section en préparation.</p>
+                  <template if:true={hasMissionId}>
+                    <c-honoraire-list mission-id={effectiveMissionRecordId}></c-honoraire-list>
+                  </template>
+                  <template if:false={hasMissionId}>
+                    <p class="dm-empty">Aucune mission sélectionnée.</p>
+                  </template>
                 </div>
               </section>
             </template>
@@ -211,7 +299,15 @@
               <section class="dm-card dm-card--full" aria-labelledby="dm-hist-h">
                 <h2 id="dm-hist-h" class="dm-card-h">Historique</h2>
                 <div class="dm-card-body">
-                  <p class="dm-empty">Historique indisponible.</p>
+                  <template if:true={hasMissionId}>
+                    <c-historique-phase
+                      mission-id={effectiveMissionRecordId}
+                      record-id={effectiveMissionRecordId}
+                    ></c-historique-phase>
+                  </template>
+                  <template if:false={hasMissionId}>
+                    <p class="dm-empty">Aucune mission sélectionnée.</p>
+                  </template>
                 </div>
               </section>
             </template>

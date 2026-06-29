@@ -1,0 +1,503 @@
+<template>
+    <c-prestataire-shell>
+        <div class="ph-wrap">
+
+            <template if:true={isLoading}>
+                <div class="ph-state">
+                    <div class="ph-spinner">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <p>Chargement des indicateurs...</p>
+                </div>
+            </template>
+
+            <template if:true={hasError}>
+                <div class="ph-state">
+                    <p>Erreur lors du chargement des indicateurs.</p>
+                </div>
+            </template>
+
+            <!-- ═══════════════════════════════════════════
+                 AVOCAT
+            ════════════════════════════════════════════ -->
+            <template if:true={isAvocat}>
+
+                <div class="ph-header">
+
+                    <h1 class="ph-title">Tableau de bord</h1>
+                    <p class="ph-subtitle">Vue d'ensemble de votre activité</p>
+                </div>
+
+                <div class="kpi-grid">
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Missions initiées</span>
+                            <div class="kpi-icon blue">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="16" y1="13" x2="8" y2="13"/>
+                                    <line x1="16" y1="17" x2="8" y2="17"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{missionsInitiees}</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Prises en charge</span>
+                            <div class="kpi-icon purple">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="8" y="2" width="8" height="4" rx="1"/>
+                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                                    <path d="M9 14l2 2 4-4"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{missionsPrisesEnCharge}</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">En cours</span>
+                            <div class="kpi-icon amber">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{missionsEnCours}</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Rejetées</span>
+                            <div class="kpi-icon red">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="15" y1="9" x2="9" y2="15"/>
+                                    <line x1="9" y1="9" x2="15" y2="15"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{missionsRejetees}</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Clôturées</span>
+                            <div class="kpi-icon green">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                    <polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{missionsCloturees}</div>
+                    </div>
+
+                </div>
+
+                <p class="ph-section-label">Répartition par juridiction</p>
+
+                <div class="kpi-grid jur-grid">
+
+                    <div class="kpi-card jur-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Première instance</span>
+                            <div class="kpi-icon teal">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 3v18"/>
+                                    <path d="M5 8l-3 5a3 3 0 0 0 6 0z"/>
+                                    <path d="M19 8l-3 5a3 3 0 0 0 6 0z"/>
+                                    <path d="M5 8h14"/>
+                                    <path d="M9 3h6"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{phasesPremiereInstance}</div>
+                    </div>
+
+                    <div class="kpi-card jur-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Cour d'appel</span>
+                            <div class="kpi-icon purple">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 21h18"/>
+                                    <path d="M5 21V9l7-5 7 5v12"/>
+                                    <path d="M9 21v-6h6v6"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{phasesCourAppel}</div>
+                    </div>
+
+                    <div class="kpi-card jur-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Cour de cassation</span>
+                            <div class="kpi-icon coral">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{phasesCourCassation}</div>
+                    </div>
+
+                </div>
+
+            </template>
+
+            <!-- ═══════════════════════════════════════════
+                 EXPERT RD
+            ════════════════════════════════════════════ -->
+            <template if:true={isExpertRd}>
+
+                <div class="ph-header">
+                    <h1 class="ph-title">Tableau de bord</h1>
+                    <p class="ph-subtitle">Vue d'ensemble de votre activité — Expert RD</p>
+                </div>
+
+                <div class="kpi-grid">
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Missions initiées</span>
+                            <div class="kpi-icon blue">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="16" y1="13" x2="8" y2="13"/>
+                                    <line x1="16" y1="17" x2="8" y2="17"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{rdMissionsInitiees}</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Prises en charge</span>
+                            <div class="kpi-icon purple">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="8" y="2" width="8" height="4" rx="1"/>
+                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                                    <path d="M9 14l2 2 4-4"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{rdMissionsPrisesEnCharge}</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Expertises en cours</span>
+                            <div class="kpi-icon amber">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{rdExpertisesEnCours}</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Rejetées</span>
+                            <div class="kpi-icon red">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="15" y1="9" x2="9" y2="15"/>
+                                    <line x1="9" y1="9" x2="15" y2="15"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{rdMissionsRejetees}</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Clôturées</span>
+                            <div class="kpi-icon green">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                    <polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{rdMissionsCloturees}</div>
+                    </div>
+
+                </div>
+
+                <p class="ph-section-label">Rapports d'expertise</p>
+
+                <div class="kpi-grid jur-grid">
+
+                    <div class="kpi-card jur-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Rapports envoyés</span>
+                            <div class="kpi-icon teal">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{rdRapportsEnvoyes}</div>
+                    </div>
+
+                    <div class="kpi-card jur-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Rapports validés</span>
+                            <div class="kpi-icon green">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <path d="M9 15l2 2 4-4"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{rdRapportsValides}</div>
+                    </div>
+
+                </div>
+
+            </template>
+
+            <!-- ═══════════════════════════════════════════
+                 CLINIQUE
+            ════════════════════════════════════════════ -->
+            <template if:true={isClinique}>
+
+                <div class="ph-header">
+                    <h1 class="ph-title">Tableau de bord</h1>
+                    <p class="ph-subtitle">Vue d'ensemble de votre activité — Clinique</p>
+                </div>
+
+                <div class="kpi-grid">
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Missions initiées</span>
+                            <div class="kpi-icon blue">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{clinInitiees}</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">PEC en attente de validation</span>
+                            <div class="kpi-icon purple">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{clinPecEnAttente}</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">PEC accordées</span>
+                            <div class="kpi-icon green">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                    <polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{clinPecAccordees}</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Demandes de complément</span>
+                            <div class="kpi-icon amber">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 20h9"/>
+                                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{clinComplement}</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">PEC rejetées</span>
+                            <div class="kpi-icon red">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="15" y1="9" x2="9" y2="15"/>
+                                    <line x1="9" y1="9" x2="15" y2="15"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{clinPecRejetees}</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Missions en cours de traitement</span>
+                            <div class="kpi-icon teal">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{clinEnCours}</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Missions clôturées</span>
+                            <div class="kpi-icon green">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <path d="M9 15l2 2 4-4"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{clinCloturees}</div>
+                    </div>
+
+                </div>
+
+            </template>
+
+            <!-- ═══════════════════════════════════════════
+                 MÉDECIN
+            ════════════════════════════════════════════ -->
+            <template if:true={isMedecin}>
+
+                <div class="ph-header">
+                    <h1 class="ph-title">Tableau de bord</h1>
+                    <p class="ph-subtitle">Vue d'ensemble de votre activité — Médecin</p>
+                </div>
+
+                <div class="kpi-grid">
+
+                    <div class="kpi-card kpi-card--clickable" role="button" tabindex="0"
+                         data-statut="Initiée"
+                         onclick={handleMedKpiClick} onkeydown={handleMedKpiKeydown}>
+                        <div class="kpi-header">
+                            <span class="kpi-title">Missions initiées</span>
+                            <div class="kpi-icon blue">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="16" y1="13" x2="8" y2="13"/>
+                                    <line x1="16" y1="17" x2="8" y2="17"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{medInitiees}</div>
+                    </div>
+
+                    <div class="kpi-card kpi-card--clickable" role="button" tabindex="0"
+                         data-statut="Prise en charge"
+                         onclick={handleMedKpiClick} onkeydown={handleMedKpiKeydown}>
+                        <div class="kpi-header">
+                            <span class="kpi-title">Missions prises en charge</span>
+                            <div class="kpi-icon purple">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="8" y="2" width="8" height="4" rx="1"/>
+                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                                    <path d="M9 14l2 2 4-4"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{medPrisesEnCharge}</div>
+                    </div>
+
+                    <div class="kpi-card kpi-card--clickable" role="button" tabindex="0"
+                         data-statut="En cours de traitement"
+                         onclick={handleMedKpiClick} onkeydown={handleMedKpiKeydown}>
+                        <div class="kpi-header">
+                            <span class="kpi-title">Missions en cours de traitement</span>
+                            <div class="kpi-icon amber">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{medEnCours}</div>
+                    </div>
+
+                    <div class="kpi-card kpi-card--clickable" role="button" tabindex="0"
+                         data-statut="Rapport envoyé"
+                         onclick={handleMedKpiClick} onkeydown={handleMedKpiKeydown}>
+                        <div class="kpi-header">
+                            <span class="kpi-title">Rapports envoyés</span>
+                            <div class="kpi-icon teal">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{medRapportsEnvoyes}</div>
+                    </div>
+
+                    <div class="kpi-card kpi-card--clickable" role="button" tabindex="0"
+                         data-statut="Rejetée"
+                         onclick={handleMedKpiClick} onkeydown={handleMedKpiKeydown}>
+                        <div class="kpi-header">
+                            <span class="kpi-title">Missions rejetées</span>
+                            <div class="kpi-icon red">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="15" y1="9" x2="9" y2="15"/>
+                                    <line x1="9" y1="9" x2="15" y2="15"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{medRejetees}</div>
+                    </div>
+
+                    <div class="kpi-card kpi-card--clickable" role="button" tabindex="0"
+                         data-statut="Cloturee"
+                         onclick={handleMedKpiClick} onkeydown={handleMedKpiKeydown}>
+                        <div class="kpi-header">
+                            <span class="kpi-title">Missions clôturées</span>
+                            <div class="kpi-icon green">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                    <polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kpi-value">{medCloturees}</div>
+                    </div>
+
+                </div>
+
+            </template>
+
+            <template if:true={isOtherProfile}>
+                <div class="ph-state">
+                    <p>Tableau de bord à venir pour votre profil.</p>
+                </div>
+            </template>
+
+        </div>
+    </c-prestataire-shell>
+</template>
